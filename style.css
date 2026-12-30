@@ -1042,25 +1042,24 @@ body.photos-hidden .polaroid {
     display: none;
   }
   .story-caption {
-    top: 44px;
+    top: 42px;
     width: 94vw;
-    padding: 8px 13px 9px;
+    padding: 7px 12px 8px;
     border-radius: 14px;
   }
   .caption-text {
-    font-size: 14.5px;
-    line-height: 1.32;
+    font-size: 13.8px;
+    line-height: 1.28;
   }
   .caption-hint {
-    margin-top: 4px;
-    font-size: 9.5px;
+    margin-top: 3px;
+    font-size: 9px;
   }
 
-  /* On mobile portrait screens, neatly arrange the 3 Polaroids as a small upper-sky memory strip
-     so they NEVER cover the characters on the left/right or the bouquet in the center! */
+  /* On mobile portrait screens, neatly arrange the 3 Polaroids below the caption with clean breathing room */
   .polaroid-layer {
     position: fixed;
-    top: 162px;
+    top: 178px;
     left: 0;
     right: 0;
     bottom: auto;
@@ -1076,13 +1075,13 @@ body.photos-hidden .polaroid {
     left: auto !important;
     right: auto !important;
     top: auto !important;
-    width: 62px !important;
-    padding: 3px 3px 5px;
-    border-radius: 7px;
-    opacity: 0.92;
+    width: 54px !important;
+    padding: 3px 3px 4px;
+    border-radius: 6px;
+    opacity: 0.94;
   }
   .polaroid-cap {
-    font-size: 8px;
+    font-size: 7.5px;
     margin-top: 2px;
   }
   .p-left-top { transform: rotate(-4deg); animation: none; }
