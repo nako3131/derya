@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Derya — Bir Affetme Hikayesi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen Procedural ASCII / Pixel Art Canvas -->
+    <canvas id="stage"></canvas>
+
+    <!-- Top Minimal Reels-style HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <span class="pulse-dot" id="statusDot"></span>
+        <span class="hud-tag" id="sceneCode">SCENE 01 / 05</span>
+        <span class="hud-sep">·</span>
+        <span class="hud-phase" id="scenePhase">ayrılık</span>
+      </div>
+      <div class="hud-right">
+        <span class="hud-stat" id="zoomReadout">zoom 1.00×</span>
+        <button class="icon-btn" id="codeToggleBtn" title="Kod panelini aç/kapat" aria-label="Kod paneli">&lt;/&gt;</button>
+        <button class="icon-btn" id="audioToggleBtn" title="Müziği aç/kapat" aria-label="Müzik">♪</button>
+      </div>
+    </header>
+
+    <!-- Cinematic Subtitle / Narration Bar -->
+    <section class="story-caption" id="storyCaption">
+      <p class="caption-text" id="captionText"></p>
+      <p class="caption-hint" id="captionHint"></p>
+    </section>
+
+    <!-- Zoom Control Dock (Visible during Bouquet -> Dimension -> Envelope zoom journey) -->
+    <aside class="zoom-dock hidden" id="zoomDock">
+      <div class="zoom-milestones">
+        <span class="milestone" data-z="1.0">Buket</span>
+        <span class="milestone" data-z="3.2">DERYA</span>
+        <span class="milestone" data-z="7.2">Mutlu Boyut</span>
+        <span class="milestone" data-z="11.5">Zarf</span>
+      </div>
+      <div class="zoom-controls-row">
+        <button class="zoom-btn" id="zoomOutBtn" aria-label="Uzaklaştır">−</button>
+        <input
+          type="range"
+          id="zoomSlider"
+          min="1"
+          max="12"
+          step="0.02"
+          value="1"
+          aria-label="Yakınlaştırma seviyesi"
+        />
+        <button class="zoom-btn" id="zoomInBtn" aria-label="Yakınlaştır">+</button>
+      </div>
+      <div class="zoom-tip" id="zoomTip">Yakınlaştırmak için fare tekerleğini çevir, iki parmakla büyüt veya kaydır</div>
+    </aside>
+
+    <!-- Story Navigation Controls -->
+    <div class="story-nav" id="storyNav">
+      <div class="step-dots" id="stepDots">
+        <button class="dot active" data-scene="0" title="1. Ayrılık"></button>
+        <button class="dot" data-scene="1" title="2. Gün Batımı"></button>
+        <button class="dot" data-scene="2" title="3. Çiçek Buketi & Zoom"></button>
+      </div>
+      <button class="next-btn" id="nextSceneBtn">Devam et →</button>
+    </div>
+
+    <!-- Envelope & Letter Interactive Overlay (Zoom Layer 3) -->
+    <div class="envelope-overlay hidden" id="envelopeOverlay">
+      <!-- Sealed Envelope State -->
+      <div class="envelope-stage" id="envelopeStage">
+        <div class="envelope-card" id="envelopeCard" role="button" tabindex="0" aria-label="Zarfı aç">
+          <div class="env-flap"></div>
+          <div class="env-body">
+            <div class="env-lines">
+              <span>────────────────────</span>
+              <span class="env-to">DERYA'YA</span>
+              <span>────────────────────</span>
+            </div>
+          </div>
+          <div class="wax-seal" id="waxSeal">
+            <span>♥</span>
+          </div>
+        </div>
+        <p class="env-prompt">Zarfı açmak için kalp mühre dokun</p>
+        <button class="back-zoom-btn" id="backFromEnvelopeBtn">← Mutlu boyuta geri dön</button>
+      </div>
+
+      <!-- Opened Letter State -->
+      <div class="letter-card hidden" id="letterCard">
+        <div class="letter-header">
+          <span class="letter-ascii-rose">✿ ✦ ✿</span>
+          <span class="letter-to">Canım Derya'm,</span>
+        </div>
+        <p class="letter-body">
+          Ayrıldığımız o günden beri her gün batımında gözüm hep seni aradı.
+          Seni kırdığım her an için çok üzgünüm. Bu çiçeklerin her pikselinde senin adın,
+          kalbimin her köşesinde seninle mutlu olduğumuz o dünya var...
+        </p>
+        <h1 class="letter-question">Beni affeder misin sevgilim?</h1>
+
+        <p class="plea-message" id="pleaMessage">&nbsp;</p>
+
+        <div class="choice-arena" id="choiceArena">
+          <button class="btn-yes" id="yesBtn">Evet ♥</button>
+          <button class="btn-no" id="noBtn">Hayır</button>
+        </div>
+
+        <div class="no-counter hidden" id="noCounter"></div>
+      </div>
+    </div>
+
+    <!-- Ending Banner (Shown after Yes or 10x No) -->
+    <div class="ending-banner hidden" id="endingBanner">
+      <h2 class="ending-title" id="endingTitle"></h2>
+      <p class="ending-subtitle" id="endingSubtitle"></p>
+      <div class="ending-actions">
+        <button class="replay-btn" id="replayBtn">Hikayeyi baştan izle</button>
+        <button class="reconsider-btn hidden" id="reconsiderBtn">Zarfı tekrar aç</button>
+      </div>
+    </div>
+
+    <!-- Subtle Reels-style Collapsible Live Code Drawer -->
+    <footer class="code-drawer" id="codeDrawer">
+      <div class="code-drawer-bar">
+        <span class="code-filename" id="codeFilename">derya_story.py</span>
+        <span class="code-meta" id="codeMeta">running · 60 fps · ascii/pixel engine</span>
+      </div>
+      <pre class="code-lines" id="codeLines"></pre>
+    </footer>
+  </div>
+
+  <script src="./audio.js"></script>
+  <script src="./scenes.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
