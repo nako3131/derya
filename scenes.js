@@ -1651,70 +1651,138 @@ class StoryRenderer {
     ctx.globalAlpha = 1;
   }
 
-  // ── ENDING B (HAYIR x10): Üzülerek zıt yönlere uzaklaşırlar ──────────────
+  // ── ENDING B (HAYIR x10): Erkek peşinden koşup sıkıca sarılır, bırakmaz ve ruh eşi olduğunu söyler! ─
   drawSadEnding(ctx, W, H, t, st) {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#05070e');
-    grad.addColorStop(0.55, '#0c111f');
-    grad.addColorStop(1, '#05060b');
+    grad.addColorStop(0, '#140c29');
+    grad.addColorStop(0.55, '#2b1338');
+    grad.addColorStop(1, '#0d0718');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    const groundY = H * 0.66;
-
-    ctx.strokeStyle = 'rgba(130, 160, 205, 0.28)';
-    ctx.lineWidth = 1;
-    for (const d of this.rain) {
-      const ry = ((d.y + t * d.speed * 0.75) % 1) * groundY;
-      const rx = ((d.x - t * d.speed * 0.08 + 10) % 1) * W;
-      ctx.globalAlpha = d.alpha * 0.85;
-      ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 2, ry + d.len);
-      ctx.stroke();
+    // Warm twinkling stars
+    ctx.font = '11px "JetBrains Mono", monospace';
+    for (const s of this.stars) {
+      const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.6 + s.twinkle));
+      ctx.fillStyle = `rgba(255, 236, 244, ${tw * 0.78})`;
+      ctx.fillText(s.glyph, s.x * W, s.y * H * 0.7);
     }
-    ctx.globalAlpha = 1;
 
-    ctx.fillStyle = 'rgba(120, 145, 185, 0.22)';
+    const groundY = H * 0.68;
+    ctx.fillStyle = 'rgba(255, 145, 190, 0.28)';
     ctx.fillRect(0, groundY, W, 1.5);
 
-    const charScale = clamp(Math.min(W, H) / 600, 0.9, 1.35);
-    const pauseTime = 1.5;
-    const walkT = clamp((st - pauseTime) / 7.5, 0, 1);
-    const isWalking = st > pauseTime && walkT < 0.99;
-
-    const girlX = lerp(W * 0.45, W * 0.11, walkT);
-    const boyX = lerp(W * 0.55, W * 0.89, walkT);
-    const fadeOut = walkT > 0.75 ? lerp(1, 0.32, (walkT - 0.75) / 0.25) : 1;
-
-    drawGirl(ctx, girlX, groundY, charScale, t, {
-      facing: st < pauseTime ? 1 : -1,
-      walking: isWalking,
-      crying: true,
-      sad: true,
-      alpha: fadeOut,
-    });
-
-    drawBoy(ctx, boyX, groundY, charScale, t, {
-      facing: st < pauseTime ? -1 : 1,
-      walking: isWalking,
-      sad: true,
-      alpha: fadeOut,
-    });
-
-    const split = walkT * 46;
-    const heartAlpha = clamp(1 - walkT * 0.85, 0.12, 0.85);
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '20px "JetBrains Mono", monospace';
-    ctx.fillStyle = `rgba(224, 90, 125, ${heartAlpha})`;
-    ctx.fillText('💔', W * 0.5, groundY - 102 * charScale - walkT * 18);
-    if (walkT > 0.05) {
-      ctx.font = '12px "JetBrains Mono", monospace';
-      ctx.fillStyle = `rgba(180, 195, 225, ${heartAlpha * 0.65})`;
-      ctx.fillText('·', W * 0.5 - split, groundY - 88 * charScale);
-      ctx.fillText('·', W * 0.5 + split, groundY - 88 * charScale);
+    // Subtle glowing flowers along ground
+    ctx.font = '12px "JetBrains Mono", monospace';
+    const fColors = ['#ff6b9d', '#ffd166', '#c58cff', '#ff9ec0'];
+    for (let i = 0; i < 32; i++) {
+      const fx = (i / 31) * W;
+      const fy = groundY + 12 + hash(i * 29.3) * 28;
+      ctx.fillStyle = fColors[i % fColors.length];
+      ctx.fillText(i % 2 === 0 ? '✿' : '❀', fx, fy);
     }
+
+    const charScale = clamp(Math.min(W, H) / 560, 0.96, 1.44);
+    const catchTime = 1.65;
+
+    if (st < catchTime) {
+      // Beat 1: Girl stubbornly walks a few steps left, Boy sprints fast after her to catch & hug her!
+      const girlWalkT = clamp(st / catchTime, 0, 1);
+      const girlX = lerp(W * 0.46, W * 0.42, girlWalkT);
+
+      const sprintT = clamp(Math.max(0, st - 0.18) / (catchTime - 0.18), 0, 1);
+      const easeSprint = 1 - Math.pow(1 - sprintT, 2.2);
+      const boyX = lerp(W * 0.78, girlX + 18, easeSprint);
+
+      drawGirl(ctx, girlX, groundY, charScale, t, {
+        facing: -1,
+        walking: true,
+      });
+
+      drawBoy(ctx, boyX, groundY, charScale, t * 1.65, {
+        facing: -1,
+        walking: true,
+        reaching: sprintT > 0.55,
+      });
+
+      // Playful sprint speech bubbles
+      this.drawSpeechPill(ctx, girlX - 6, groundY - 110 * charScale, 'Hayır dedim işte!', '#ffb3cb', 0.95);
+      if (st > 0.35) {
+        this.drawSpeechPill(ctx, boyX + 8, groundY - 116 * charScale, 'Nereye?! Bırakmam!', '#ffd98e', 0.95);
+      }
+    } else {
+      // Beat 2: Caught her! Tight affectionate unbreakable hug — refuses to let go!
+      const hugT = st - catchTime;
+      const hugX = lerp(W * 0.43, W * 0.5, smoothstep(0, 0.9, hugT));
+      const squeezeWiggle = Math.sin(t * 5.2) * Math.max(0.5, 2.8 - hugT * 0.4);
+
+      // Glowing pixel "DERYA ♥" rising in the sky above them
+      const pxSize = clamp(Math.floor(W / 68), 4, 9);
+      drawPixelWord(ctx, 'DERYA ♥', W * 0.5, H * 0.20, pxSize, t, '#ffd98e', '#ff85b3', smoothstep(0.3, 1.4, hugT));
+
+      drawHugCouple(ctx, hugX + squeezeWiggle, groundY, charScale * 1.04, t);
+
+      // Boy's heartfelt soulmate speech bubble right above the tight embrace!
+      const bubbleAlpha = smoothstep(0.15, 0.7, hugT);
+      this.drawSpeechPill(
+        ctx,
+        hugX,
+        groundY - 122 * charScale,
+        'Bırakmam... Sen benim ruh eşimsin Derya ♥',
+        '#ffe5a3',
+        bubbleAlpha
+      );
+
+      // After a moment, Derya melts with a cute reply!
+      if (hugT > 1.7) {
+        const meltAlpha = smoothstep(1.7, 2.4, hugT);
+        this.drawSpeechPill(
+          ctx,
+          hugX + 54 * charScale,
+          groundY - 88 * charScale,
+          'Offf tamam... ♥',
+          '#ffb5d2',
+          meltAlpha
+        );
+      }
+    }
+
+    // Floating warm petals
+    ctx.globalAlpha = 0.62;
+    ctx.font = '12px "JetBrains Mono", monospace';
+    for (const p of this.petals) {
+      const pxPos = ((p.x + t * p.vx + Math.sin(t + p.phase) * 0.02 + 10) % 1) * W;
+      const pyPos = ((p.y + t * p.vy) % 1) * H;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.glyph, pxPos, pyPos);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawSpeechPill(ctx, cx, cy, text, accentColor, alpha = 1) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '500 12px "JetBrains Mono", monospace';
+    const textW = ctx.measureText(text).width;
+    const padX = 14;
+    const w = textW + padX * 2;
+    const h = 30;
+    const x = clamp(cx - w / 2, 12, this.width - w - 12);
+    const y = cy - h / 2;
+
+    ctx.fillStyle = 'rgba(16, 10, 26, 0.88)';
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff8f2';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
     ctx.restore();
   }
 }
