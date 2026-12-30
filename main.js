@@ -72,7 +72,7 @@ const CHAPTER_CARDS = [
   { num: 'BÖLÜM I', title: 'Beş Gün ve Sonsuz İzler' },
   { num: 'BÖLÜM II', title: 'Dokuz Aylık Ayrılık ve Yalanlar' },
   { num: 'BÖLÜM III', title: 'Dokuz Ay Sonra: Sevgi ve Öfke' },
-  { num: 'BÖLÜM IV', title: 'Suskunluğu Bozan Buket' },
+  { num: 'BÖLÜM IV', title: 'Kalbinden Doğan Gül' },
 ];
 
 const PLEA_MESSAGES = [
@@ -228,7 +228,7 @@ function applyScene(index) {
     state.targetZoom = 1.0;
     zoomDock.classList.add('hidden');
     storyNav.classList.remove('hidden');
-    nextSceneBtn.textContent = 'Çiçek buketine geç →';
+    nextSceneBtn.textContent = 'Gül sahnesine geç →';
     sceneCodeEl.textContent = 'SCENE 03 / 06';
     scenePhaseEl.textContent = 'gün batımı · sevgi ve öfke';
     statusDotEl.style.background = '#f5a26b';
@@ -265,24 +265,24 @@ function updateZoomUI(z) {
 
   if (z < 2.15) {
     sceneCodeEl.textContent = 'SCENE 04 / 06';
-    scenePhaseEl.textContent = 'suskunluğu bozan buket';
+    scenePhaseEl.textContent = 'kalbinden doğan gül';
     statusDotEl.style.background = '#ff6b9d';
     setCaption(
-      'Konuşamadığı her şeyi, dokuz aydır sakladığı tüm özlemi bu bukete sığdırdı...',
-      'Çiçeklerin içine doğru yakınlaştır — her pikselde gizli bir isim var'
+      'Kalbinden doğan dev bir gül açılıyor... Dokuz aydır söyleyemediği tek bir cümle saklı her yaprağında.',
+      'Gülün kalbine doğru yakınlaştır — yazıları oku'
     );
-    zoomTipEl.textContent = 'Yakınlaştır (+ / tekerlek / kaydırıcı) → buketin içindeki gizli pikselleri gör';
+    zoomTipEl.textContent = 'Yakınlaştır → her yaprakta "DERYA SENİ SEVİYORUM" yazısını gör';
     setCodeSnippet('bouquet');
     audio.setMood('bouquet');
   } else if (z < 4.55) {
     sceneCodeEl.textContent = 'SCENE 04 / 06';
-    scenePhaseEl.textContent = 'her pikselde DERYA';
+    scenePhaseEl.textContent = 'DERYA SENİ SEVİYORUM';
     statusDotEl.style.background = '#ffd166';
     setCaption(
-      'Buketin her bir yaprağı, her bir pikseli “DERYA” yazısından oluşuyor — dokuz ay geçse de kalbinde kalan tek isim...',
-      'Daha da yakınlaştır — yazının içinden ikinizin mutlu olduğu boyuta geç'
+      'Gülün her bir kıvrımında, her bir yaprağında “DERYA SENİ SEVİYORUM” yazıyor...',
+      'Daha da yakınlaştır — gülün kalbinden ikinizin mutlu olduğu boyuta geç'
     );
-    zoomTipEl.textContent = 'Yakınlaştırmaya devam et → başka bir boyuta geçiş yap';
+    zoomTipEl.textContent = 'Yakınlaştırmaya devam et → mutlu boyuta geç';
     setCodeSnippet('derya');
     audio.setMood('bouquet');
   } else if (z < 10.95) {
