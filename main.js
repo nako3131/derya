@@ -72,7 +72,7 @@ const CHAPTER_CARDS = [
   { num: 'BÖLÜM I', title: 'Beş Gün ve Sonsuz İzler' },
   { num: 'BÖLÜM II', title: 'Dokuz Aylık Ayrılık ve Yalanlar' },
   { num: 'BÖLÜM III', title: 'Dokuz Ay Sonra: Sevgi ve Öfke' },
-  { num: 'BÖLÜM IV', title: 'Kalbinden Doğan Gül' },
+  { num: 'BÖLÜM IV', title: 'Suskunluğu Bozan Buket' },
 ];
 
 const PLEA_MESSAGES = [
@@ -228,7 +228,7 @@ function applyScene(index) {
     state.targetZoom = 1.0;
     zoomDock.classList.add('hidden');
     storyNav.classList.remove('hidden');
-    nextSceneBtn.textContent = 'Gül sahnesine geç →';
+    nextSceneBtn.textContent = 'Çiçek buketine geç →';
     sceneCodeEl.textContent = 'SCENE 03 / 06';
     scenePhaseEl.textContent = 'gün batımı · sevgi ve öfke';
     statusDotEl.style.background = '#f5a26b';
@@ -258,18 +258,18 @@ function updateZoomUI(z) {
   else if (z >= 2.2) activeIdx = 1;
   milestones.forEach((m, idx) => m.classList.toggle('active', idx === activeIdx));
 
-  // On compact phones, tuck Polaroids away during deep zoom (DERYA / Happy Dim) so canvas stays crystal clear
-  document.body.classList.toggle('mobile-hide-photos', state.scene === 3 && z > 2.2);
+  // On compact phones, give the bouquet stage 100% unobstructed vertical space in Chapter 4
+  document.body.classList.toggle('mobile-hide-photos', state.scene === 3);
 
   if (state.mode !== 'story' || state.scene !== 3) return;
 
   if (z < 2.15) {
     sceneCodeEl.textContent = 'SCENE 04 / 06';
-    scenePhaseEl.textContent = 'kalbinden doğan gül';
+    scenePhaseEl.textContent = 'suskunluğu bozan buket';
     statusDotEl.style.background = '#ff6b9d';
     setCaption(
-      'Kalbinden doğan dev bir gül açılıyor... Dokuz aydır söyleyemediği tek bir cümle saklı her yaprağında.',
-      'Gülün kalbine doğru yakınlaştır — yazıları oku'
+      'Kalbinden doğup açılan bir buket... Dokuz aydır söyleyemediği tek bir cümle saklı her yaprağında.',
+      'Buketin kalbine doğru yakınlaştır — yazıları oku'
     );
     zoomTipEl.textContent = 'Yakınlaştır → her yaprakta "DERYA SENİ SEVİYORUM" yazısını gör';
     setCodeSnippet('bouquet');
@@ -279,8 +279,8 @@ function updateZoomUI(z) {
     scenePhaseEl.textContent = 'DERYA SENİ SEVİYORUM';
     statusDotEl.style.background = '#ffd166';
     setCaption(
-      'Gülün her bir kıvrımında, her bir yaprağında “DERYA SENİ SEVİYORUM” yazıyor...',
-      'Daha da yakınlaştır — gülün kalbinden ikinizin mutlu olduğu boyuta geç'
+      'Buketin her bir çiçeğinde, her bir yaprağında “DERYA SENİ SEVİYORUM” yazıyor...',
+      'Daha da yakınlaştır — buketin kalbinden ikinizin mutlu olduğu boyuta geç'
     );
     zoomTipEl.textContent = 'Yakınlaştırmaya devam et → mutlu boyuta geç';
     setCodeSnippet('derya');
