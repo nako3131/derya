@@ -22,7 +22,6 @@ const nextSceneBtn = document.getElementById('nextSceneBtn');
 const sceneTransition = document.getElementById('sceneTransition');
 const transitionChapterEl = document.getElementById('transitionChapter');
 const transitionTitleEl = document.getElementById('transitionTitle');
-const codeToggleBtn = document.getElementById('codeToggleBtn');
 const audioToggleBtn = document.getElementById('audioToggleBtn');
 const photosToggleBtn = document.getElementById('photosToggleBtn');
 const polaroids = Array.from(document.querySelectorAll('.polaroid'));
@@ -30,8 +29,6 @@ const photoLightbox = document.getElementById('photoLightbox');
 const lightboxImg = document.getElementById('lightboxImg');
 const lightboxCap = document.getElementById('lightboxCap');
 const lightboxClose = document.getElementById('lightboxClose');
-const codeFilenameEl = document.getElementById('codeFilename');
-const codeLinesEl = document.getElementById('codeLines');
 
 // Envelope & letter DOM
 const envelopeOverlay = document.getElementById('envelopeOverlay');
@@ -148,12 +145,7 @@ erkek.<span class="fn">sikica_saril</span>(derya, birak=<span class="kw">False</
 };
 
 function setCodeSnippet(key) {
-  if (state.codeKey === key) return;
   state.codeKey = key;
-  const snip = CODE_SNIPPETS[key];
-  if (!snip) return;
-  codeFilenameEl.textContent = snip.file;
-  codeLinesEl.innerHTML = snip.html;
 }
 
 function setCaption(text, hint = '') {
@@ -197,6 +189,7 @@ function applyScene(index) {
   endingBanner.classList.add('hidden');
   captionBox.classList.remove('hidden');
 
+  document.body.classList.remove('mobile-hide-photos');
   stepDots.forEach((d, i) => d.classList.toggle('active', i === index));
   prevSceneBtn.classList.toggle('hidden', index === 0);
 
@@ -264,6 +257,9 @@ function updateZoomUI(z) {
   else if (z >= 5.3) activeIdx = 2;
   else if (z >= 2.2) activeIdx = 1;
   milestones.forEach((m, idx) => m.classList.toggle('active', idx === activeIdx));
+
+  // On compact phones, tuck Polaroids away during deep zoom (DERYA / Happy Dim) so canvas stays crystal clear
+  document.body.classList.toggle('mobile-hide-photos', state.scene === 3 && z > 2.2);
 
   if (state.mode !== 'story' || state.scene !== 3) return;
 
@@ -452,6 +448,7 @@ function triggerYesEnding() {
   endingSubtitleEl.textContent = 'Dokuz aylık suskunluk bitti, tüm kırgınlıklar sıkıca sarılınca eridi...';
   reconsiderBtn.classList.add('hidden');
   endingBanner.classList.remove('hidden');
+  document.body.classList.add('mobile-hide-photos');
 }
 
 function triggerNoEnding() {
@@ -474,6 +471,7 @@ function triggerNoEnding() {
   endingSubtitleEl.textContent = '10 kere Hayır desen de seni bırakmaya hiç niyetim yok Derya\'m...';
   reconsiderBtn.classList.remove('hidden');
   endingBanner.classList.remove('hidden');
+  document.body.classList.add('mobile-hide-photos');
 }
 
 // ── Event Listeners ────────────────────────────────────────────────────────
@@ -640,12 +638,6 @@ reconsiderBtn.addEventListener('click', () => {
 });
 
 // HUD toggles
-codeToggleBtn.addEventListener('click', () => {
-  document.body.classList.toggle('code-collapsed');
-  codeToggleBtn.classList.toggle('active', !document.body.classList.contains('code-collapsed'));
-});
-codeToggleBtn.classList.add('active');
-
 audioToggleBtn.addEventListener('click', () => {
   const on = audio.toggle();
   audioToggleBtn.classList.toggle('active', on);
