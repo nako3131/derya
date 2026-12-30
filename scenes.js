@@ -674,44 +674,41 @@ function drawMiniPortrait(ctx, cx, cy, isGirl, p) {
   ctx.restore();
 }
 
-function drawThoughtBubble(ctx, x, y, text, targetIsGirl, alpha, t) {
+function drawThoughtBubble(ctx, x, y, text, targetIsGirl, alpha, t, maxCanvasW = 1200) {
   if (alpha <= 0.02) return;
   ctx.save();
   ctx.globalAlpha = alpha;
+  const isCompact = maxCanvasW < 560;
   const floatY = Math.sin(t * 2.2 + (targetIsGirl ? 0 : 1.5)) * 4;
   const by = y + floatY;
 
-  // Connecting tiny thought dots
-  ctx.fillStyle = 'rgba(255, 240, 225, 0.72)';
-  ctx.beginPath();
-  ctx.arc(x, by + 36, 3, 0, Math.PI * 2);
-  ctx.arc(x + (targetIsGirl ? -5 : 5), by + 26, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Warm dreamy pill bubble
-  const w = 156;
-  const h = 44;
-  const rx = x - w / 2;
+  const w = isCompact ? 138 : 162;
+  const h = isCompact ? 38 : 44;
+  const rx = clamp(x - w / 2, 10, maxCanvasW - w - 10);
   const ry = by - h / 2;
 
-  ctx.fillStyle = 'rgba(20, 11, 26, 0.76)';
-  ctx.strokeStyle = 'rgba(255, 190, 175, 0.55)';
+  ctx.fillStyle = 'rgba(255, 240, 225, 0.72)';
+  ctx.beginPath();
+  ctx.arc(clamp(x, rx + 18, rx + w - 18), by + h / 2 + 12, 2.8, 0, Math.PI * 2);
+  ctx.arc(clamp(x + (targetIsGirl ? -4 : 4), rx + 18, rx + w - 18), by + h / 2 + 5, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(20, 11, 26, 0.82)';
+  ctx.strokeStyle = 'rgba(255, 190, 175, 0.6)';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.roundRect(rx, ry, w, h, 16);
+  ctx.roundRect(rx, ry, w, h, 14);
   ctx.fill();
   ctx.stroke();
 
-  // Mini pixel portrait of the person they're missing!
-  drawMiniPortrait(ctx, rx + 24, by + 1, targetIsGirl, 2.5);
+  drawMiniPortrait(ctx, rx + (isCompact ? 20 : 24), by + 1, targetIsGirl, isCompact ? 2.1 : 2.5);
 
-  // Text + pulsing heart
-  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.font = isCompact ? '9.5px "JetBrains Mono", monospace' : '11px "JetBrains Mono", monospace';
   ctx.fillStyle = '#fff1e6';
   ctx.textAlign = 'left';
-  ctx.fillText(text, rx + 44, by + 4);
+  ctx.fillText(text, rx + (isCompact ? 36 : 44), by + 3.5);
   ctx.fillStyle = '#ff78ac';
-  ctx.fillText('♥', rx + w - 18, by - 5);
+  ctx.fillText('♥', rx + w - 15, by - 4);
 
   ctx.restore();
 }
@@ -986,7 +983,8 @@ class StoryRenderer {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    const groundY = H * 0.72;
+    const isMobile = W < 640;
+    const groundY = isMobile ? H * 0.80 : H * 0.76;
 
     // Warm nostalgic twilight stars
     ctx.font = '11px "JetBrains Mono", monospace';
@@ -1039,10 +1037,10 @@ class StoryRenderer {
     }
 
     // Boy and Girl walking close & smiling together during those unforgettable 5 days
-    const charScale = clamp(Math.min(W, H) / 600, 0.92, 1.38);
+    const charScale = isMobile ? clamp(W / 370, 0.92, 1.18) : clamp(Math.min(W, H) / 600, 0.92, 1.38);
     const walkIn = smoothstep(0.0, 2.2, st);
-    const boyX = lerp(W * 0.32, W * 0.45, walkIn);
-    const girlX = lerp(W * 0.68, W * 0.55, walkIn);
+    const boyX = lerp(W * 0.25, W * (isMobile ? 0.39 : 0.45), walkIn);
+    const girlX = lerp(W * 0.75, W * (isMobile ? 0.61 : 0.55), walkIn);
     const walking = st < 2.15;
 
     drawBoy(ctx, boyX, groundY, charScale, t, { facing: 1, walking, happy: true });
@@ -1051,9 +1049,9 @@ class StoryRenderer {
     // Warm rising hearts & staggered speech bubbles (zero overlap even on narrow mobile screens!)
     if (st > 2.0) {
       const mA = smoothstep(2.0, 2.8, st);
-      this.drawSpeechPill(ctx, boyX - 42, groundY - 130 * charScale, 'Keşke zaman dursa...', '#ffd98e', mA);
+      this.drawSpeechPill(ctx, boyX - (isMobile ? 10 : 42), groundY - 128 * charScale, 'Keşke zaman dursa...', '#ffd98e', mA);
       if (st > 2.7) {
-        this.drawSpeechPill(ctx, girlX + 36, groundY - 94 * charScale, 'Bu 5 günü hiç unutmayacağım ♥', '#ffb5d2', smoothstep(2.7, 3.4, st));
+        this.drawSpeechPill(ctx, girlX + (isMobile ? 10 : 36), groundY - 92 * charScale, 'Bu 5 günü hiç unutmayacağım ♥', '#ffb5d2', smoothstep(2.7, 3.4, st));
       }
       ctx.save();
       ctx.textAlign = 'center';
@@ -1089,20 +1087,21 @@ class StoryRenderer {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    const groundY = H * 0.72;
+    const isMobile = W < 640;
+    const groundY = isMobile ? H * 0.80 : H * 0.76;
 
     // Lonely moon
     ctx.fillStyle = 'rgba(180, 204, 240, 0.14)';
     ctx.beginPath();
-    ctx.arc(W * 0.78, H * 0.24, Math.min(W, H) * 0.09, 0, Math.PI * 2);
+    ctx.arc(W * 0.80, H * 0.34, Math.min(W, H) * 0.08, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(215, 228, 250, 0.78)';
     ctx.beginPath();
-    ctx.arc(W * 0.78, H * 0.24, Math.min(W, H) * 0.042, 0, Math.PI * 2);
+    ctx.arc(W * 0.80, H * 0.34, Math.min(W, H) * 0.038, 0, Math.PI * 2);
     ctx.fill();
 
     // Streetlamp glow near Derya
-    const lampX = W * 0.20;
+    const lampX = W * (isMobile ? 0.12 : 0.20);
     const lampGlow = ctx.createRadialGradient(lampX, groundY - 150, 6, lampX, groundY - 80, 220);
     lampGlow.addColorStop(0, 'rgba(185, 212, 255, 0.18)');
     lampGlow.addColorStop(1, 'rgba(185, 212, 255, 0)');
@@ -1141,10 +1140,10 @@ class StoryRenderer {
     }
     ctx.globalAlpha = 1;
 
-    const charScale = clamp(Math.min(W, H) / 620, 0.9, 1.4);
+    const charScale = isMobile ? clamp(W / 380, 0.88, 1.15) : clamp(Math.min(W, H) / 620, 0.9, 1.4);
 
     // Derya crying deeply
-    const girlX = W * 0.30;
+    const girlX = W * (isMobile ? 0.24 : 0.30);
     drawGirl(ctx, girlX, groundY, charScale, t, { facing: 1, crying: true, sad: true });
 
     for (let r = 0; r < 3; r++) {
@@ -1196,17 +1195,18 @@ class StoryRenderer {
     ctx.restore();
 
     if (st > 1.2) {
-      this.drawSpeechPill(ctx, girlX + 4, groundY - 106 * charScale, 'İyiyim... unuttum zaten.', 'rgba(155, 195, 245, 0.75)', smoothstep(1.2, 2.0, st) * 0.88);
+      this.drawSpeechPill(ctx, girlX + (isMobile ? 16 : 4), groundY - 122 * charScale, 'İyiyim... unuttum zaten.', 'rgba(155, 195, 245, 0.75)', smoothstep(1.2, 2.0, st) * 0.88);
     }
     if (st > 2.2) {
-      this.drawSpeechPill(ctx, boyX, groundY - 108 * charScale, 'Özlemiyorum ki...', 'rgba(155, 195, 245, 0.75)', smoothstep(2.2, 3.0, st) * boyAlpha * 0.88);
+      this.drawSpeechPill(ctx, boyX, groundY - 90 * charScale, 'Özlemiyorum ki...', 'rgba(155, 195, 245, 0.75)', smoothstep(2.2, 3.0, st) * boyAlpha * 0.88);
     }
   }
 
   // ── SCENE 1: Gün Batımı ve Karşılıklı Özlem ──────────────────────────────
   drawSunsetScene(ctx, W, H, t, st) {
-    const horizonY = H * 0.57;
-    const groundY = H * 0.74;
+    const isMobile = W < 640;
+    const horizonY = isMobile ? H * 0.62 : H * 0.57;
+    const groundY = isMobile ? H * 0.80 : H * 0.76;
 
     // Warm sunset sky
     const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
@@ -1287,15 +1287,15 @@ class StoryRenderer {
     ctx.fillStyle = 'rgba(255, 178, 122, 0.38)';
     ctx.fillRect(0, groundY, W, 1.5);
 
-    const charScale = clamp(Math.min(W, H) / 620, 0.88, 1.35);
+    const charScale = isMobile ? clamp(W / 380, 0.88, 1.15) : clamp(Math.min(W, H) / 620, 0.88, 1.35);
 
     // Phase 1 (0..1.0s): watching sunset -> Phase 2 (1.0s+): turn toward each other & step slightly closer with longing!
     const noticed = st > 0.9;
     const stepT = smoothstep(1.1, 3.0, st);
     const longingAlpha = smoothstep(1.0, 2.2, st);
 
-    const girlX = lerp(W * 0.22, W * 0.29, stepT);
-    const boyX = lerp(W * 0.78, W * 0.71, stepT);
+    const girlX = lerp(W * 0.20, W * (isMobile ? 0.25 : 0.29), stepT);
+    const boyX = lerp(W * 0.80, W * (isMobile ? 0.75 : 0.71), stepT);
 
     drawGirl(ctx, girlX, groundY, charScale, t, {
       facing: 1,
@@ -1314,11 +1314,12 @@ class StoryRenderer {
 
     // Clear mutual longing + unspoken anger after 9 months apart!
     if (longingAlpha > 0.01) {
-      const bubbleY = groundY - 122 * charScale;
-      const girlText = st < 3.4 ? 'Çok kırıldım ama...' : 'Hâlâ özlüyorum...';
-      const boyText = st < 3.8 ? 'Öfkeliydim ama...' : 'Konuşamıyorum...';
-      drawThoughtBubble(ctx, girlX + 12, bubbleY, girlText, false, longingAlpha, t);
-      drawThoughtBubble(ctx, boyX - 12, bubbleY, boyText, true, smoothstep(1.5, 2.7, st), t);
+      const bubbleYGirl = groundY - (isMobile ? 142 : 122) * charScale;
+      const bubbleYBoy = groundY - (isMobile ? 102 : 122) * charScale;
+      const girlText = st < 3.4 ? 'Çok kırıldım...' : 'Hâlâ özlüyorum...';
+      const boyText = st < 3.8 ? 'Öfkeliydim...' : 'Konuşamıyorum...';
+      drawThoughtBubble(ctx, girlX + 12, bubbleYGirl, girlText, false, longingAlpha, t, W);
+      drawThoughtBubble(ctx, boyX - 12, bubbleYBoy, boyText, true, smoothstep(1.5, 2.7, st), t, W);
 
       // Luminous glowing heart-spark arc connecting their hearts across the sunset
       ctx.save();
@@ -1428,24 +1429,25 @@ class StoryRenderer {
     }
 
     // At 1.0x -> 2.1x, our custom Boy steps slightly forward offering the blooming bouquet to Derya!
+    const isMobile = W < 640;
     const couplePresence = 1 - smoothstep(1.15, 2.15, zoom);
     if (couplePresence > 0.01) {
-      const groundY = H * 0.74;
-      const charScale = clamp(Math.min(W, H) / 640, 0.85, 1.28);
+      const groundY = isMobile ? H * 0.79 : H * 0.78;
+      const charScale = isMobile ? clamp(W / 410, 0.82, 1.08) : clamp(Math.min(W, H) / 640, 0.85, 1.28);
       const offset = (zoom - 1) * 150;
       const boyOfferStep = smoothstep(0.0, 1.2, bt);
 
       ctx.fillStyle = `rgba(255, 160, 195, ${0.18 * couplePresence})`;
-      ctx.fillRect(W * 0.10, groundY, W * 0.80, 1);
+      ctx.fillRect(W * 0.08, groundY, W * 0.84, 1);
 
-      drawBoy(ctx, lerp(W * 0.16, W * 0.21, boyOfferStep) - offset, groundY, charScale, t, {
+      drawBoy(ctx, lerp(W * 0.14, W * (isMobile ? 0.17 : 0.21), boyOfferStep) - offset, groundY, charScale, t, {
         facing: 1,
         walking: bt < 1.1,
         holdingBouquet: bt > 0.5,
         alpha: couplePresence,
       });
 
-      drawGirl(ctx, W * 0.79 + offset, groundY, charScale, t, {
+      drawGirl(ctx, W * (isMobile ? 0.83 : 0.79) + offset, groundY, charScale, t, {
         facing: -1,
         happy: bt > 1.6,
         alpha: couplePresence,
@@ -1453,11 +1455,11 @@ class StoryRenderer {
     }
 
     // Sculpted Florist Bouquet zooming smoothly into its hero tulip center (0, -64)
-    const baseFit = clamp(Math.min(W, H) / 520, 0.72, 1.26);
+    const baseFit = isMobile ? clamp(W / 420, 0.62, 0.92) : clamp(Math.min(W, H) / 520, 0.72, 1.26);
     const zoomScale = baseFit * Math.pow(zoom, 1.48);
 
     const focusY = lerp(-4, -64, smoothstep(1.0, 2.4, zoom));
-    const anchorY = lerp(H * 0.45, cy, smoothstep(1.0, 2.4, zoom));
+    const anchorY = lerp(isMobile ? H * 0.52 : H * 0.46, cy, smoothstep(1.0, 2.4, zoom));
     const gentleSway = Math.sin(t * 1.4) * 0.012 * (1 - smoothstep(2.0, 3.8, zoom));
 
     ctx.save();
@@ -1825,10 +1827,11 @@ class StoryRenderer {
       ctx.fillText(s.glyph, s.x * W, s.y * H * 0.72);
     }
 
-    const pxSize = clamp(Math.floor(W / 68), 4, 9);
-    drawPixelWord(ctx, 'DERYA ♥', W * 0.5, H * 0.24, pxSize, t, '#ffd98e', '#ff85b3', smoothstep(0.6, 2.0, st));
+    const isMobile = W < 640;
+    const pxSize = clamp(Math.floor(W / (isMobile ? 54 : 68)), 4, 9);
+    drawPixelWord(ctx, 'DERYA ♥', W * 0.5, H * (isMobile ? 0.23 : 0.24), pxSize, t, '#ffd98e', '#ff85b3', smoothstep(0.6, 2.0, st));
 
-    const groundY = H * 0.69;
+    const groundY = isMobile ? H * 0.67 : H * 0.70;
     ctx.fillStyle = 'rgba(255, 150, 190, 0.28)';
     ctx.fillRect(0, groundY, W, 1.5);
     ctx.font = '13px "JetBrains Mono", monospace';
@@ -1903,7 +1906,8 @@ class StoryRenderer {
       ctx.fillText(s.glyph, s.x * W, s.y * H * 0.7);
     }
 
-    const groundY = H * 0.68;
+    const isMobile = W < 640;
+    const groundY = isMobile ? H * 0.66 : H * 0.70;
     ctx.fillStyle = 'rgba(255, 145, 190, 0.28)';
     ctx.fillRect(0, groundY, W, 1.5);
 
@@ -1998,12 +2002,13 @@ class StoryRenderer {
     if (alpha <= 0.02) return;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = '500 12px "JetBrains Mono", monospace';
+    const isCompact = this.width < 560;
+    ctx.font = isCompact ? '500 10.5px "JetBrains Mono", monospace' : '500 12px "JetBrains Mono", monospace';
     const textW = ctx.measureText(text).width;
-    const padX = 14;
-    const w = textW + padX * 2;
-    const h = 30;
-    const x = clamp(cx - w / 2, 12, this.width - w - 12);
+    const padX = isCompact ? 10 : 14;
+    const w = Math.min(this.width - 20, textW + padX * 2);
+    const h = isCompact ? 26 : 30;
+    const x = clamp(cx - w / 2, 10, this.width - w - 10);
     const y = cy - h / 2;
 
     ctx.fillStyle = 'rgba(16, 10, 26, 0.88)';
