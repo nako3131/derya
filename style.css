@@ -160,10 +160,10 @@ html, body {
 
 .caption-text {
   font-family: var(--serif);
-  font-size: clamp(22px, 3.2vw, 34px);
+  font-size: clamp(17px, 2.3vw, 25px);
   font-style: italic;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #fff8f0;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 150, 190, 0.25);
 }
@@ -355,6 +355,103 @@ body.code-collapsed .story-nav {
 
 .next-btn:active {
   transform: scale(0.96);
+}
+
+.prev-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef1f8;
+  font-family: var(--mono);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.prev-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--gold);
+}
+
+.prev-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Cinematic Scene Transition Curtain ──────────────────────── */
+.scene-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 13, 38, 0.96), rgba(5, 6, 11, 0.99));
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scene-transition.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.transition-inner {
+  text-align: center;
+  transform: translateY(14px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.scene-transition.active .transition-inner {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.transition-chapter {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.transition-divider {
+  margin: 10px 0;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--rose);
+  text-shadow: 0 0 14px rgba(255, 107, 157, 0.65);
+}
+
+.transition-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 5vw, 44px);
+  font-style: italic;
+  font-weight: 500;
+  color: #fff8f2;
+  text-shadow: 0 0 28px rgba(255, 130, 175, 0.35);
+}
+
+/* Smooth fade-slide when caption text updates */
+.story-caption.reveal {
+  animation: captionReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes captionReveal {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
 /* ── Envelope & Letter Overlay ───────────────────────────────── */
