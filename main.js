@@ -17,7 +17,11 @@ const zoomTipEl = document.getElementById('zoomTip');
 const milestones = Array.from(document.querySelectorAll('.milestone'));
 const storyNav = document.getElementById('storyNav');
 const stepDots = Array.from(document.querySelectorAll('.dot'));
+const prevSceneBtn = document.getElementById('prevSceneBtn');
 const nextSceneBtn = document.getElementById('nextSceneBtn');
+const sceneTransition = document.getElementById('sceneTransition');
+const transitionChapterEl = document.getElementById('transitionChapter');
+const transitionTitleEl = document.getElementById('transitionTitle');
 const codeToggleBtn = document.getElementById('codeToggleBtn');
 const audioToggleBtn = document.getElementById('audioToggleBtn');
 const photosToggleBtn = document.getElementById('photosToggleBtn');
@@ -56,7 +60,7 @@ const audio = new StoryAudio();
 const state = {
   time: 0,
   sceneTime: 0,
-  scene: 0,           // 0: Ayrılık, 1: Gün Batımı, 2: Buket -> DERYA -> Mutlu Boyut -> Zarf
+  scene: 0,           // 0: Beş Gün, 1: Dokuz Ay & Ayrılık, 2: Gün Batımı (Sevgi & Öfke), 3: Buket -> DERYA -> Mutlu Boyut -> Zarf
   mode: 'story',      // 'story' | 'envelope' | 'ending-yes' | 'ending-no'
   zoom: 1.0,
   targetZoom: 1.0,
@@ -64,7 +68,15 @@ const state = {
   noAttempts: 0,
   lastNoTriggerAt: 0,
   codeKey: '',
+  transitioning: false,
 };
+
+const CHAPTER_CARDS = [
+  { num: 'BÖLÜM I', title: 'Beş Gün ve Sonsuz İzler' },
+  { num: 'BÖLÜM II', title: 'Dokuz Aylık Ayrılık ve Yalanlar' },
+  { num: 'BÖLÜM III', title: 'Dokuz Ay Sonra: Sevgi ve Öfke' },
+  { num: 'BÖLÜM IV', title: 'Suskunluğu Bozan Buket' },
+];
 
 const PLEA_MESSAGES = [
   'Emin misin sevgilim? Bir kez daha düşün...',
@@ -79,38 +91,44 @@ const PLEA_MESSAGES = [
 ];
 
 const CODE_SNIPPETS = {
+  fivedays: {
+    file: '01_bes_gun.py',
+    html: `<span class="kw">def</span> <span class="fn">hikaye_baslar</span>(erkek, derya):
+    <span class="fn">birlikte_buyu</span>(erkek, derya, sevgi=<span class="num">∞</span>)
+    <span class="kw">return</span> <span class="fn">bulusma</span>(gun=<span class="num">5</span>, iz=<span class="str">"ömürlük"</span>)  <span class="cm"># hiç unutulmadı</span>`,
+  },
   separation: {
-    file: '01_ayrilik.py',
-    html: `<span class="kw">def</span> <span class="fn">ayrilik</span>(erkek, derya):
-    erkek.<span class="fn">uzaklas</span>(huzun=<span class="num">1.0</span>, geri_bak=<span class="kw">True</span>)
-    derya.<span class="fn">agla</span>(gozyasi=<span class="str">"yağmur gibi"</span>)  <span class="cm"># kalpler hâlâ bağlı...</span>`,
+    file: '02_dokuz_ay.py',
+    html: `<span class="kw">for</span> ay <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">10</span>):
+    <span class="fn">kendine_yalan_soyle</span>(<span class="str">"özlemiyorum"</span>)
+    <span class="cm"># başka insanlar girdi ama geçmiş hiç gitmedi...</span>`,
   },
   sunset: {
-    file: '02_gun_batimi.py',
-    html: `<span class="kw">def</span> <span class="fn">gun_batimi</span>(ufuk):
-    <span class="kw">if</span> erkek.<span class="fn">gor</span>(derya) <span class="kw">and</span> derya.<span class="fn">gor</span>(erkek):
-        <span class="kw">return</span> <span class="fn">ozlem</span>(<span class="str">"hâlâ birbirimizi özlüyoruz"</span>)`,
+    file: '03_dokuz_ay_sonra.py',
+    html: `<span class="kw">def</span> <span class="fn">yeniden_karsilasma</span>(sevgi, ofke):
+    <span class="kw">if</span> sevgi &gt; <span class="num">0</span> <span class="kw">and</span> ofke &gt; <span class="num">0</span>:
+        <span class="kw">return</span> <span class="fn">suskunluk</span>(<span class="str">"özlüyorlar ama konuşamıyorlar"</span>)`,
   },
   bouquet: {
-    file: '03_buket.py',
-    html: `<span class="kw">def</span> <span class="fn">affettir</span>(buket, kelime=<span class="str">"DERYA"</span>):
-    buket.<span class="fn">her_piksele_dok</span>(kelime, lale=<span class="num">16</span>)
+    file: '04_buket.py',
+    html: `<span class="kw">def</span> <span class="fn">suskunlugu_boz</span>(buket, kelime=<span class="str">"DERYA"</span>):
+    buket.<span class="fn">yagmurla_ac</span>(lale=<span class="num">16</span>, her_piksel=kelime)
     <span class="cm"># yaklaştırdıkça her pikselin DERYA olduğunu gör...</span>`,
   },
   derya: {
-    file: '03_her_piksel_derya.py',
+    file: '04_her_piksel_derya.py',
     html: `<span class="kw">for</span> px <span class="kw">in</span> buket.<span class="fn">tum_yapraklar</span>(zoom=<span class="num">3.2</span>):
-    px.<span class="fn">yaz</span>(<span class="str">"DERYA"</span>)  <span class="cm"># her yaprak, sap ve fiyonk DERYA!</span>
+    px.<span class="fn">yaz</span>(<span class="str">"DERYA"</span>)  <span class="cm"># dokuz ay geçse de tek isim</span>
 <span class="cm"># daha çok yakınlaştır → mutlu boyuta geç</span>`,
   },
   happy: {
-    file: '04_mutlu_boyut.py',
+    file: '05_mutlu_boyut.py',
     html: `<span class="kw">def</span> <span class="fn">mutlu_boyut</span>(erkek, derya):
-    gokyuzu = <span class="fn">aurora</span>(yildiz=<span class="num">180</span>, fener=<span class="num">18</span>)
-    <span class="kw">return</span> <span class="fn">el_ele</span>(erkek, derya, huzur=<span class="num">∞</span>)  <span class="cm"># biraz daha yakınlaştır → zarf</span>`,
+    ofke, mesafe = <span class="num">0</span>, <span class="num">0</span>
+    <span class="kw">return</span> <span class="fn">el_ele</span>(erkek, derya, huzur=<span class="num">∞</span>)  <span class="cm"># daha yakınlaştır → zarf</span>`,
   },
   envelope: {
-    file: '05_zarf.py',
+    file: '06_zarf.py',
     html: `<span class="kw">def</span> <span class="fn">mektup</span>(soru=<span class="str">"Beni affeder misin sevgilim?"</span>):
     <span class="kw">if</span> cevap == <span class="str">"Evet"</span>: <span class="kw">return</span> <span class="fn">saril</span>(erkek, derya)
     <span class="kw">elif</span> hayir_deneme &lt; <span class="num">10</span>: buton.<span class="fn">kac</span>()
@@ -119,7 +137,7 @@ const CODE_SNIPPETS = {
   yes: {
     file: 'final_sarilma.py',
     html: `<span class="fn">saril</span>(erkek, derya, sicaklik=<span class="num">1.0</span>)
-gokyuzu.<span class="fn">yaz</span>(<span class="str">"DERYA ♥"</span>)  <span class="cm"># sonsuza dek mutlu</span>`,
+gokyuzu.<span class="fn">yaz</span>(<span class="str">"DERYA ♥"</span>)  <span class="cm"># 9 aylık suskunluk bitti</span>`,
   },
   no: {
     file: 'final_ruh_esi.py',
@@ -142,9 +160,35 @@ function setCaption(text, hint = '') {
   if (captionTextEl.textContent === text && captionHintEl.textContent === hint) return;
   captionTextEl.textContent = text;
   captionHintEl.textContent = hint;
+  captionBox.classList.remove('reveal');
+  void captionBox.offsetWidth;
+  captionBox.classList.add('reveal');
 }
 
-function setScene(index) {
+function transitionToScene(index, showCurtain = true) {
+  if (!showCurtain) {
+    applyScene(index);
+    return;
+  }
+  if (state.transitioning) return;
+  state.transitioning = true;
+  const card = CHAPTER_CARDS[index] || { num: 'BÖLÜM', title: '' };
+  transitionChapterEl.textContent = card.num;
+  transitionTitleEl.textContent = card.title;
+  sceneTransition.classList.add('active');
+  audio.playSoftChime(440 + index * 55);
+
+  setTimeout(() => {
+    applyScene(index);
+  }, 440);
+
+  setTimeout(() => {
+    sceneTransition.classList.remove('active');
+    state.transitioning = false;
+  }, 1150);
+}
+
+function applyScene(index) {
   state.scene = index;
   state.sceneTime = 0;
   state.mode = 'story';
@@ -154,38 +198,54 @@ function setScene(index) {
   captionBox.classList.remove('hidden');
 
   stepDots.forEach((d, i) => d.classList.toggle('active', i === index));
+  prevSceneBtn.classList.toggle('hidden', index === 0);
 
   if (index === 0) {
     state.zoom = 1.0;
     state.targetZoom = 1.0;
     zoomDock.classList.add('hidden');
     storyNav.classList.remove('hidden');
-    nextSceneBtn.textContent = 'Gün batımına geç →';
-    sceneCodeEl.textContent = 'SCENE 01 / 05';
-    scenePhaseEl.textContent = 'ayrılık';
-    statusDotEl.style.background = '#7aa7ff';
+    nextSceneBtn.textContent = 'Ayrılık günlerine geç →';
+    sceneCodeEl.textContent = 'SCENE 01 / 06';
+    scenePhaseEl.textContent = 'beş gün · sonsuz izler';
+    statusDotEl.style.background = '#f5c97b';
     setCaption(
-      'Erkek hüzünlü bir şekilde ondan ayrılıp gitti... Kız arkasından uzun uzun ağladı.',
-      'Sonraki sahneye geçmek için aşağıdan devam et'
+      'Birbirlerini çok sevmelerine rağmen defalarca kırdılar, ayrıldılar ve hep yeniden döndüler... Birlikte büyüdüler; sadece beş gün süren o yüz yüze buluşma bile unutulmayacak anılara dönüştü.',
+      'Hikayeye devam etmek için aşağıya tıkla'
     );
-    setCodeSnippet('separation');
-    audio.setMood('sad');
+    setCodeSnippet('fivedays');
+    audio.setMood('sunset');
   } else if (index === 1) {
     state.zoom = 1.0;
     state.targetZoom = 1.0;
     zoomDock.classList.add('hidden');
     storyNav.classList.remove('hidden');
+    nextSceneBtn.textContent = '9 ay sonraya geç →';
+    sceneCodeEl.textContent = 'SCENE 02 / 06';
+    scenePhaseEl.textContent = 'dokuz ay · ayrılık';
+    statusDotEl.style.background = '#7aa7ff';
+    setCaption(
+      'Ayrıldıklarında ikisi de çok özledi ama kabullenmek yerine kendi kendilerine yalan söylediler... Başka insanlar girdi hayatlarına, dokuz ay geçti ama geçmiş hiç gitmedi.',
+      'Dokuz aylık ayrılığın ardından yeniden karşılaştılar...'
+    );
+    setCodeSnippet('separation');
+    audio.setMood('sad');
+  } else if (index === 2) {
+    state.zoom = 1.0;
+    state.targetZoom = 1.0;
+    zoomDock.classList.add('hidden');
+    storyNav.classList.remove('hidden');
     nextSceneBtn.textContent = 'Çiçek buketine geç →';
-    sceneCodeEl.textContent = 'SCENE 02 / 05';
-    scenePhaseEl.textContent = 'gün batımı · özlem';
+    sceneCodeEl.textContent = 'SCENE 03 / 06';
+    scenePhaseEl.textContent = 'gün batımı · sevgi ve öfke';
     statusDotEl.style.background = '#f5a26b';
     setCaption(
-      'Akşam gün batımını izlerken gözleri birbirini buldu... Hâlâ birbirlerini çok özlediklerini fark ettiler.',
-      'Şimdi kendini affettirmeye çalışıyor...'
+      'Dokuz ay sonra yeniden karşılaştıklarında sevginin yanında büyük bir öfke de vardı... Şimdi ikisi de özlüyor ama yaşananlar yüzünden konuşamıyor, bir araya gelemiyorlar.',
+      'Suskunluğu bozmak için şimdi ona bir buket uzatıyor...'
     );
     setCodeSnippet('sunset');
     audio.setMood('sunset');
-  } else if (index === 2) {
+  } else if (index === 3) {
     state.zoom = 1.0;
     state.targetZoom = 1.0;
     zoomSlider.value = '1';
@@ -205,36 +265,36 @@ function updateZoomUI(z) {
   else if (z >= 2.2) activeIdx = 1;
   milestones.forEach((m, idx) => m.classList.toggle('active', idx === activeIdx));
 
-  if (state.mode !== 'story' || state.scene !== 2) return;
+  if (state.mode !== 'story' || state.scene !== 3) return;
 
   if (z < 2.15) {
-    sceneCodeEl.textContent = 'SCENE 03 / 05';
-    scenePhaseEl.textContent = 'çiçek buketi';
+    sceneCodeEl.textContent = 'SCENE 04 / 06';
+    scenePhaseEl.textContent = 'suskunluğu bozan buket';
     statusDotEl.style.background = '#ff6b9d';
     setCaption(
-      'Kendini affettirmek için ona bir buket çiçek uzattı...',
-      'Çiçeklerin içine doğru yakınlaştır — gizli bir şey saklı'
+      'Konuşamadığı her şeyi, dokuz aydır sakladığı tüm özlemi bu bukete sığdırdı...',
+      'Çiçeklerin içine doğru yakınlaştır — her pikselde gizli bir isim var'
     );
     zoomTipEl.textContent = 'Yakınlaştır (+ / tekerlek / kaydırıcı) → buketin içindeki gizli pikselleri gör';
     setCodeSnippet('bouquet');
     audio.setMood('bouquet');
   } else if (z < 4.55) {
-    sceneCodeEl.textContent = 'SCENE 03 / 05';
-    scenePhaseEl.textContent = 'buketin kalbi · DERYA';
+    sceneCodeEl.textContent = 'SCENE 04 / 06';
+    scenePhaseEl.textContent = 'her pikselde DERYA';
     statusDotEl.style.background = '#ffd166';
     setCaption(
-      'Buketin her bir yaprağı, her bir pikseli “DERYA” yazısından oluşuyor...',
+      'Buketin her bir yaprağı, her bir pikseli “DERYA” yazısından oluşuyor — dokuz ay geçse de kalbinde kalan tek isim...',
       'Daha da yakınlaştır — yazının içinden ikinizin mutlu olduğu boyuta geç'
     );
     zoomTipEl.textContent = 'Yakınlaştırmaya devam et → başka bir boyuta geçiş yap';
     setCodeSnippet('derya');
     audio.setMood('bouquet');
   } else if (z < 10.95) {
-    sceneCodeEl.textContent = 'SCENE 04 / 05';
+    sceneCodeEl.textContent = 'SCENE 05 / 06';
     scenePhaseEl.textContent = 'mutlu boyut';
     statusDotEl.style.background = '#b892ff';
     setCaption(
-      'Bambaşka bir boyut... İkisinin yıldızların altında yeniden mutlu olduğu o dünya.',
+      'Öfkenin, yalanların ve dokuz aylık sessizliğin hiç olmadığı o boyut... İkisinin yeniden mutlu olduğu yer.',
       'Daha da yakınlaştır — kalplerinin arasında bir zarf bekliyor'
     );
     zoomTipEl.textContent = 'Sonuna kadar yakınlaştır → gizli zarfı aç';
@@ -261,7 +321,7 @@ function openEnvelopeStage() {
 
   resetChoiceButtons();
 
-  sceneCodeEl.textContent = 'SCENE 05 / 05';
+  sceneCodeEl.textContent = 'SCENE 06 / 06';
   scenePhaseEl.textContent = 'mühürlü zarf';
   zoomReadoutEl.textContent = 'zoom 11.50×';
   statusDotEl.style.background = '#f5c97b';
@@ -389,7 +449,7 @@ function triggerYesEnding() {
   renderer.triggerCelebrationBurst();
 
   endingTitleEl.textContent = 'İyi ki varsın sevgilim ♥';
-  endingSubtitleEl.textContent = 'Ve sonunda tüm mesafeler bitti, sıkıca birbirlerine sarıldılar...';
+  endingSubtitleEl.textContent = 'Dokuz aylık suskunluk bitti, tüm kırgınlıklar sıkıca sarılınca eridi...';
   reconsiderBtn.classList.add('hidden');
   endingBanner.classList.remove('hidden');
 }
@@ -418,23 +478,31 @@ function triggerNoEnding() {
 
 // ── Event Listeners ────────────────────────────────────────────────────────
 
-// Scene navigation
+// Scene navigation with smooth chapter transitions
 nextSceneBtn.addEventListener('click', () => {
-  if (state.scene < 2) {
-    setScene(state.scene + 1);
+  if (state.scene < 3) {
+    transitionToScene(state.scene + 1, true);
+  }
+});
+
+prevSceneBtn.addEventListener('click', () => {
+  if (state.scene > 0) {
+    transitionToScene(state.scene - 1, true);
   }
 });
 
 stepDots.forEach((dot) => {
   dot.addEventListener('click', () => {
     const idx = Number(dot.dataset.scene);
-    setScene(idx);
+    if (idx !== state.scene) {
+      transitionToScene(idx, true);
+    }
   });
 });
 
 // Zoom controls (slider, buttons, milestones, wheel, touch pinch)
 function setTargetZoom(val) {
-  if (state.scene !== 2 || state.mode !== 'story') return;
+  if (state.scene !== 3 || state.mode !== 'story') return;
   state.targetZoom = Math.max(1.0, Math.min(12.0, val));
   zoomSlider.value = state.targetZoom.toFixed(2);
 }
@@ -461,7 +529,7 @@ milestones.forEach((m) => {
 window.addEventListener(
   'wheel',
   (e) => {
-    if (state.scene !== 2 || state.mode !== 'story') return;
+    if (state.scene !== 3 || state.mode !== 'story') return;
     e.preventDefault();
     const delta = -e.deltaY * 0.0042;
     setTargetZoom(state.targetZoom + delta);
@@ -476,7 +544,7 @@ let pinchStartZoom = 1;
 canvas.addEventListener(
   'touchstart',
   (e) => {
-    if (e.touches.length === 2 && state.scene === 2 && state.mode === 'story') {
+    if (e.touches.length === 2 && state.scene === 3 && state.mode === 'story') {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       pinchStartDist = Math.hypot(dx, dy);
@@ -489,7 +557,7 @@ canvas.addEventListener(
 canvas.addEventListener(
   'touchmove',
   (e) => {
-    if (e.touches.length === 2 && pinchStartDist && state.scene === 2 && state.mode === 'story') {
+    if (e.touches.length === 2 && pinchStartDist && state.scene === 3 && state.mode === 'story') {
       e.preventDefault();
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -562,7 +630,7 @@ noBtn.addEventListener('click', (e) => {
 
 // Ending controls
 replayBtn.addEventListener('click', () => {
-  setScene(0);
+  transitionToScene(0, true);
 });
 
 reconsiderBtn.addEventListener('click', () => {
@@ -614,13 +682,13 @@ window.addEventListener('keydown', (e) => {
 // Keyboard shortcuts for convenience
 window.addEventListener('keydown', (e) => {
   if (state.mode !== 'story') return;
-  if (e.key === 'ArrowRight' && state.scene < 2) {
-    setScene(state.scene + 1);
+  if (e.key === 'ArrowRight' && state.scene < 3) {
+    transitionToScene(state.scene + 1, true);
   } else if (e.key === 'ArrowLeft' && state.scene > 0) {
-    setScene(state.scene - 1);
-  } else if ((e.key === '+' || e.key === '=' || e.key === 'ArrowUp') && state.scene === 2) {
+    transitionToScene(state.scene - 1, true);
+  } else if ((e.key === '+' || e.key === '=' || e.key === 'ArrowUp') && state.scene === 3) {
     setTargetZoom(state.targetZoom + 0.9);
-  } else if ((e.key === '-' || e.key === 'ArrowDown') && state.scene === 2) {
+  } else if ((e.key === '-' || e.key === 'ArrowDown') && state.scene === 3) {
     setTargetZoom(state.targetZoom - 0.9);
   }
 });
@@ -638,7 +706,7 @@ function frame(now) {
   state.sceneTime += dt;
 
   // Smooth spring interpolation for zoom
-  if (state.scene === 2 && state.mode === 'story') {
+  if (state.scene === 3 && state.mode === 'story') {
     const prevZ = state.zoom;
     state.zoom += (state.targetZoom - state.zoom) * Math.min(1, dt * 7.5);
     if (Math.abs(state.zoom - prevZ) > 0.0005 || Math.abs(state.targetZoom - state.zoom) > 0.001) {
@@ -650,6 +718,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// Start on Scene 1 (Ayrılık)
-setScene(0);
+// Start on Chapter 1 (Beş Gün ve Sonsuz İzler) with gentle intro
+applyScene(0);
 requestAnimationFrame(frame);
