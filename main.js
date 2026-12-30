@@ -62,6 +62,7 @@ const state = {
   mode: 'story',      // 'story' | 'envelope' | 'ending-yes' | 'ending-no'
   zoom: 1.0,
   targetZoom: 1.0,
+  slowGlide: false,
   envelopeOpen: false,
   noAttempts: 0,
   lastNoTriggerAt: 0,
@@ -272,8 +273,8 @@ function updateZoomUI(z) {
       'Işıklardan doğup açılan bir buket... 1 yıl 13 gündür söyleyemediği tek bir cümle saklı her yaprağında.',
       '↓ Aşağıdaki "Yakınlaştır" butonuna bas ya da iki parmakla büyüt ↓'
     );
-    zoomCtaBtn.textContent = '🔍 Buketi Yakınlaştır →';
-    zoomTipEl.textContent = 'Yakınlaştırmak için butona dokun, iki parmakla büyüt veya kaydır';
+    zoomCtaBtn.textContent = '🔍 Buketi Yavaşça Yakınlaştır →';
+    zoomTipEl.textContent = 'Butona dokun, iki parmakla büyüt ya da çubuğu kaydır';
     setCodeSnippet('bouquet');
     audio.setMood('bouquet');
   } else if (z < 4.55) {
@@ -503,34 +504,37 @@ stepDots.forEach((dot) => {
 });
 
 // Zoom controls (slider, buttons, milestones, wheel, touch pinch)
-function setTargetZoom(val) {
+function setTargetZoom(val, slow = false) {
   if (state.scene !== 3 || state.mode !== 'story') return;
+  state.slowGlide = slow;
   state.targetZoom = Math.max(1.0, Math.min(12.0, val));
-  zoomSlider.value = state.targetZoom.toFixed(2);
+  if (!slow) {
+    zoomSlider.value = state.targetZoom.toFixed(2);
+  }
 }
 
 zoomCtaBtn.addEventListener('click', () => {
-  if (state.targetZoom < 2.2) setTargetZoom(3.2);
-  else if (state.targetZoom < 5.0) setTargetZoom(7.2);
-  else setTargetZoom(11.5);
+  if (state.zoom < 2.3) setTargetZoom(3.2, true);
+  else if (state.zoom < 5.2) setTargetZoom(7.2, true);
+  else setTargetZoom(11.5, true);
 });
 
 zoomSlider.addEventListener('input', (e) => {
-  setTargetZoom(parseFloat(e.target.value));
+  setTargetZoom(parseFloat(e.target.value), false);
 });
 
 zoomInBtn.addEventListener('click', () => {
-  setTargetZoom(state.targetZoom + 1.15);
+  setTargetZoom(state.targetZoom + 1.15, true);
 });
 
 zoomOutBtn.addEventListener('click', () => {
-  setTargetZoom(state.targetZoom - 1.15);
+  setTargetZoom(state.targetZoom - 1.15, true);
 });
 
 milestones.forEach((m) => {
   m.addEventListener('click', () => {
     const z = parseFloat(m.dataset.z);
-    setTargetZoom(z);
+    setTargetZoom(z, true);
   });
 });
 
@@ -707,10 +711,18 @@ function frame(now) {
   state.time += dt;
   state.sceneTime += dt;
 
-  // Smooth spring interpolation for zoom
+  // Smooth cinematic slow-glide when button/milestone clicked; snappy response on manual pinch/wheel/drag!
   if (state.scene === 3 && state.mode === 'story') {
     const prevZ = state.zoom;
-    state.zoom += (state.targetZoom - state.zoom) * Math.min(1, dt * 7.5);
+    const speed = state.slowGlide ? 1.35 : 7.5;
+    state.zoom += (state.targetZoom - state.zoom) * Math.min(1, dt * speed);
+    if (Math.abs(state.targetZoom - state.zoom) < 0.015) {
+      state.zoom = state.targetZoom;
+      state.slowGlide = false;
+    }
+    if (state.slowGlide) {
+      zoomSlider.value = state.zoom.toFixed(2);
+    }
     if (Math.abs(state.zoom - prevZ) > 0.0005 || Math.abs(state.targetZoom - state.zoom) > 0.001) {
       updateZoomUI(state.zoom);
     }
