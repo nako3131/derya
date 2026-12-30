@@ -30,126 +30,253 @@ function hash(n) {
   return x - Math.floor(x);
 }
 
-// ── Giant Glowing Spiral Rose Made Entirely of "DERYA SENİ SEVİYORUM" ──────
-// Inspired by @pythvisuals rose.py: "One giant rose. The camera is born in its heart, and returns there."
-// Pre-baked into 7 concentric 6x Hi-DPI offscreen rings so petals spiral & bloom at locked 60fps on mobile!
+// ── Lush 16-Flower Florist Bouquet Made Entirely of "DERYA SENİ SEVİYORUM" ─
+// Pre-baked into 7 layered 5x Hi-DPI offscreen canvases for cinematic camera pull-out + staggered bloom at 60fps!
 function createRoseData() {
-  const rings = [[], [], [], [], [], []]; // 0 = inner glowing heart -> 5 = outer velvety crimson petals
-  const stemItems = [];
-  const phrase = 'DERYA SENİ SEVİYORUM';
-  const shortPhrase = 'DERYA ♥ SENİ SEVİYORUM';
+  const groups = {
+    backWrap: [],
+    greenery: [],
+    wave1: [],
+    wave2: [],
+    wave3: [],
+    frontWrap: [],
+    bow: [],
+  };
 
-  // Golden-angle spiral rose petals: 6 concentric whorls from glowing gold heart to deep crimson outer petals
-  const whorlConfigs = [
-    { ring: 0, petals: 5,  rMin: 4,   rMax: 24,  size: 2.3, cols: ['#fff4cc', '#ffd166', '#ff9e6d'] },
-    { ring: 1, petals: 7,  rMin: 18,  rMax: 44,  size: 2.5, cols: ['#ffb36b', '#ff6b7a', '#e63956'] },
-    { ring: 2, petals: 8,  rMin: 34,  rMax: 66,  size: 2.7, cols: ['#ff7597', '#e62e53', '#b31237'] },
-    { ring: 3, petals: 9,  rMin: 52,  rMax: 90,  size: 2.9, cols: ['#ff5c8a', '#d91e48', '#990d2d'] },
-    { ring: 4, petals: 10, rMin: 72,  rMax: 114, size: 3.1, cols: ['#ff4d7d', '#c4143b', '#7a0923'] },
-    { ring: 5, petals: 11, rMin: 92,  rMax: 138, size: 3.2, cols: ['#ff6b96', '#b51034', '#63071d'] },
+  const palettes = [
+    { hi: '#ffb3cf', mid: '#ff528e', lo: '#9e1948' }, // rich pink tulip
+    { hi: '#ff96a8', mid: '#e8294b', lo: '#7d0d24' }, // velvety crimson rose
+    { hi: '#ffe5a3', mid: '#f7b34d', lo: '#9e5714' }, // warm golden tulip
+    { hi: '#e6c9ff', mid: '#b77dff', lo: '#5e2c9e' }, // lavender tulip
+    { hi: '#ffc6b5', mid: '#ff7059', lo: '#9c2c1c' }, // coral peach
+    { hi: '#ffffff', mid: '#fce8f0', lo: '#b894a6' }, // creamy ivory
   ];
 
-  const goldenAngle = 2.39996323; // ~137.5 deg phyllotaxis spiral
+  // 1. Tall pleated back florist wrapping paper
+  for (let row = 0; row < 34; row++) {
+    const k = row / 33;
+    const y = lerp(-154, 48, k);
+    const halfW = lerp(128, 38, Math.pow(k, 0.85));
+    const cols = Math.max(5, Math.round(halfW / 9.2));
+    for (let c = 0; c <= cols; c++) {
+      const ck = (c / cols) * 2 - 1;
+      const x = ck * halfW;
+      const topNotch = k < 0.18 ? Math.cos(ck * Math.PI * 0.9) * 14 * (1 - k / 0.18) : 0;
+      const py = y + topNotch;
+      const edgeDist = 1 - Math.abs(ck);
+      const isTrim = edgeDist < 0.10 || row < 2;
+      const foldShade = Math.sin(ck * 6.5) * 0.5 + 0.5;
+      const color = isTrim ? '#d2e0f5' : foldShade > 0.55 ? '#5b7296' : '#3d4f6e';
+      groups.backWrap.push({
+        x, y: py, color, size: 2.35, rot: ck * 0.16,
+        text: (row + c) % 2 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA ♥',
+      });
+    }
+  }
 
-  for (const cfg of whorlConfigs) {
-    const target = rings[cfg.ring];
-    for (let p = 0; p < cfg.petals; p++) {
-      const baseAngle = p * ((Math.PI * 2) / cfg.petals) + cfg.ring * goldenAngle;
-      // Each petal is drawn as 4 curved concentric glowing arcs of "DERYA SENİ SEVİYORUM" + ember dots
-      const arcs = 4;
-      for (let a = 0; a < arcs; a++) {
-        const ak = a / (arcs - 1); // 0 = inner base of petal, 1 = glowing outer curled petal rim
-        const rMid = lerp(cfg.rMin, cfg.rMax, ak);
-        const arcSpan = lerp(0.55, 1.05, ak) * (Math.PI * 2 / cfg.petals) * 1.15;
-        const steps = Math.max(3, Math.round((rMid * arcSpan) / 14));
+  // 2. Curved emerald leaves flaring from bouquet sides
+  const leafAngles = [-1.05, -0.78, -0.52, 0.52, 0.78, 1.05];
+  for (let li = 0; li < leafAngles.length; li++) {
+    const baseAng = leafAngles[li];
+    const dir = baseAng < 0 ? -1 : 1;
+    const len = 95 + (li % 2) * 22;
+    for (let s = 0; s < 20; s++) {
+      const sk = s / 19;
+      const width = Math.sin(sk * Math.PI) * 14;
+      const cx = dir * (16 + sk * len * Math.abs(Math.sin(baseAng)));
+      const cy = 22 - sk * len * Math.cos(baseAng * 0.65) + sk * sk * 22;
+      const across = Math.max(1, Math.round(width / 4.8));
+      for (let w = -across; w <= across; w++) {
+        const wk = across === 0 ? 0 : w / across;
+        const col = Math.abs(wk) < 0.35 ? '#6ee8a2' : sk > 0.65 ? '#48bd7b' : '#2a7d50';
+        groups.greenery.push({
+          x: cx + wk * width * 0.45,
+          y: cy + wk * width * 0.35,
+          color: col,
+          size: 2.25,
+          rot: baseAng * 0.4,
+          text: (s + w) % 2 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA ♥',
+        });
+      }
+    }
+  }
 
-        for (let s = 0; s <= steps; s++) {
-          const sk = steps === 0 ? 0.5 : s / steps; // 0..1 across petal width
-          const edgeCurl = Math.sin(sk * Math.PI);  // cupped rose petal silhouette
-          const ang = baseAngle + (sk - 0.5) * arcSpan;
-          // Slight outward cup bulge at center of each petal
-          const rad = rMid + edgeCurl * (6 + cfg.ring * 2.4);
-          // Slight vertical perspective tilt so the rose feels 3D!
-          const x = Math.cos(ang) * rad;
-          const y = -36 + Math.sin(ang) * rad * 0.88 - cfg.ring * 1.2;
+  // 3. 16 Lush Sculpted Tulips & Roses + Green Stems
+  const flowers = [
+    { x: -72, y: -116, s: 0.92, p: 3, tilt: -0.28 },
+    { x: -34, y: -130, s: 0.96, p: 0, tilt: -0.14 },
+    { x: 0,   y: -138, s: 1.02, p: 1, tilt: 0.0 },
+    { x: 35,  y: -130, s: 0.96, p: 2, tilt: 0.14 },
+    { x: 72,  y: -116, s: 0.92, p: 4, tilt: 0.28 },
+    { x: -94, y: -82,  s: 0.90, p: 0, tilt: -0.38 },
+    { x: -54, y: -90,  s: 1.00, p: 5, tilt: -0.20 },
+    { x: -18, y: -96,  s: 1.05, p: 2, tilt: -0.06 },
+    { x: 20,  y: -96,  s: 1.05, p: 0, tilt: 0.07 },
+    { x: 56,  y: -90,  s: 1.00, p: 3, tilt: 0.20 },
+    { x: 94,  y: -82,  s: 0.90, p: 1, tilt: 0.38 },
+    { x: -64, y: -52,  s: 0.98, p: 4, tilt: -0.24 },
+    { x: -28, y: -58,  s: 1.04, p: 1, tilt: -0.10 },
+    { x: 28,  y: -58,  s: 1.04, p: 5, tilt: 0.10 },
+    { x: 64,  y: -52,  s: 0.98, p: 2, tilt: 0.24 },
+    { x: 0,   y: -64,  s: 1.15, p: 0, tilt: 0.0 }, // hero center flower
+  ];
 
-          // Bright glowing rim along petal tip, rich ruby mid, deep velvet shadow at petal base
-          let color;
-          if (ak > 0.78 && edgeCurl > 0.4) color = cfg.cols[0];
-          else if (ak > 0.35) color = cfg.cols[1];
-          else color = cfg.cols[2];
+  for (let i = 0; i < flowers.length; i++) {
+    const f = flowers[i];
+    const steps = 24;
+    for (let s = 0; s <= steps; s++) {
+      const k = s / steps;
+      const sx = k < 0.72
+        ? lerp(f.x, f.x * 0.08, k / 0.72)
+        : lerp(f.x * 0.08, -f.x * 0.16, (k - 0.72) / 0.28);
+      const sy = lerp(f.y + 18, 148, k);
+      groups.greenery.push({
+        x: sx, y: sy,
+        color: k > 0.75 ? '#358c5b' : '#4ec481',
+        size: 2.2, rot: f.tilt * 0.4,
+        text: s % 3 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA',
+      });
+    }
+  }
 
-          // Tangent rotation along the petal curve!
-          const rot = ang + Math.PI / 2;
+  for (let i = 0; i < flowers.length; i++) {
+    const f = flowers[i];
+    const pal = palettes[f.p];
+    const cosT = Math.cos(f.tilt);
+    const sinT = Math.sin(f.tilt);
+    const distFromHeart = Math.hypot(f.x, f.y + 68);
+    const bucket = distFromHeart < 42 ? groups.wave1 : distFromHeart < 76 ? groups.wave2 : groups.wave3;
 
-          target.push({
-            x,
-            y,
-            color,
-            size: cfg.size * (0.88 + ak * 0.2),
-            rot,
-            text: (p + a + s) % 3 === 0 ? shortPhrase : phrase,
-            dot: ak > 0.85 && s % 2 === 0,
+    const lobes = [
+      { ox: -10, oy: 1, rx: 13, ry: 21, ang: -0.26, shade: 0.72 },
+      { ox: 10,  oy: 1, rx: 13, ry: 21, ang: 0.26,  shade: 0.78 },
+      { ox: 0,   oy: -3, rx: 14, ry: 23, ang: 0.0,   shade: 1.0 },
+    ];
+
+    for (let li = 0; li < lobes.length; li++) {
+      const lb = lobes[li];
+      const rows = 9;
+      for (let r = 0; r < rows; r++) {
+        const rk = r / (rows - 1);
+        const profile = Math.sin(Math.pow(rk, 0.75) * Math.PI);
+        const halfRowW = lb.rx * profile * f.s;
+        const count = Math.max(1, Math.round(halfRowW / 5.2));
+        for (let c = -count; c <= count; c++) {
+          const ck = count === 0 ? 0 : c / count;
+          const localX = lb.ox * f.s + ck * halfRowW;
+          const localY = lb.oy * f.s + (rk - 0.5) * 2 * lb.ry * f.s;
+          const rx = f.x + localX * cosT - localY * sinT;
+          const ry = f.y + localX * sinT + localY * cosT;
+
+          let col;
+          if (rk < 0.28 && lb.shade > 0.85) col = pal.hi;
+          else if (rk < 0.62) col = lb.shade > 0.85 ? pal.mid : (rk < 0.35 ? pal.hi : pal.mid);
+          else col = pal.lo;
+
+          bucket.push({
+            x: rx, y: ry, color: col,
+            size: 2.28 * f.s,
+            rot: f.tilt + lb.ang * 0.35,
+            text: (r + c + li) % 2 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA ♥',
+            dot: rk < 0.22 && c === 0 && li === 2,
           });
         }
       }
     }
   }
 
-  // Graceful curved emerald stem & twin veined rose leaves made of "DERYA SENİ SEVİYORUM"
-  const stemSteps = 34;
-  for (let s = 0; s <= stemSteps; s++) {
-    const k = s / stemSteps;
-    const sy = lerp(48, 178, k);
-    const sx = Math.sin(k * Math.PI * 1.15) * 14;
-    stemItems.push({
-      x: sx,
-      y: sy,
-      color: k < 0.25 ? '#6ee7a0' : k < 0.7 ? '#3db872' : '#257d4d',
-      size: 2.7,
-      rot: Math.cos(k * Math.PI * 1.15) * 0.25,
-      text: 'DERYA SENİ SEVİYORUM',
-      dot: s % 4 === 0,
-    });
-  }
-
-  // Twin sculpted rose leaves extending left & right from the stem
-  const leaves = [
-    { side: -1, attachY: 108, ang: -0.55, len: 56 },
-    { side: 1,  attachY: 128, ang: 0.52,  len: 54 },
+  // 4. Sparkling white baby's breath (cipso) tucked between flowers
+  const cipsoSpots = [
+    [-76, -98], [-44, -108], [-12, -114], [22, -114], [52, -106], [78, -96],
+    [-82, -64], [-42, -72], [0, -82], [44, -72], [82, -64], [-14, -44], [16, -44],
   ];
-  for (const lf of leaves) {
-    const attachX = Math.sin(((lf.attachY - 48) / 130) * Math.PI * 1.15) * 14;
-    for (let u = 0; u <= 14; u++) {
-      const uk = u / 14;
-      const width = Math.sin(uk * Math.PI) * 18;
-      const lx = attachX + lf.side * (6 + uk * lf.len);
-      const ly = lf.attachY - uk * 18 + Math.sin(uk * Math.PI) * -6;
-      const across = Math.max(1, Math.round(width / 6));
-      for (let v = -across; v <= across; v++) {
-        const vk = across === 0 ? 0 : v / across;
-        stemItems.push({
-          x: lx + vk * 4,
-          y: ly + vk * width * 0.6,
-          color: Math.abs(vk) < 0.35 ? '#7cf0ac' : '#35a666',
-          size: 2.4,
-          rot: lf.ang * 0.55,
-          text: 'DERYA SENİ SEVİYORUM',
-          dot: false,
-        });
-      }
+  for (let i = 0; i < cipsoSpots.length; i++) {
+    const [bx, by] = cipsoSpots[i];
+    for (let d = 0; d < 5; d++) {
+      const ang = (d / 5) * Math.PI * 2 + i;
+      const rad = 4 + (d % 2) * 5;
+      groups.wave3.push({
+        x: bx + Math.cos(ang) * rad,
+        y: by + Math.sin(ang) * rad,
+        color: d % 2 === 0 ? '#ffffff' : '#ffe8f2',
+        size: 1.9, rot: 0,
+        text: 'DERYA ♥',
+        dot: d === 0,
+      });
     }
   }
 
-  // Glowing golden pixel "DERYA" inside the exact heart of the rose (0, -36)
+  // 5. Front V-fold florist wrapper cone
+  for (let row = 0; row < 32; row++) {
+    const k = row / 31;
+    const y = lerp(-24, 126, k);
+    const halfW = lerp(104, 19, Math.pow(k, 0.92));
+    const cols = Math.max(4, Math.round(halfW / 8.2));
+    for (let c = 0; c <= cols; c++) {
+      const ck = (c / cols) * 2 - 1;
+      const vCut = (1 - Math.abs(ck)) * 32 * (1 - k * 0.85);
+      const py = y + vCut;
+      if (py > 128) continue;
+      const x = ck * halfW;
+
+      const isRim = row < 2 || Math.abs(Math.abs(ck) - 0.94) < 0.09;
+      const isFold = Math.abs(ck - (0.35 - k * 0.7)) < 0.08;
+      let color;
+      if (isRim) color = '#ebf2fc';
+      else if (isFold) color = '#a3bce0';
+      else color = ck > (0.35 - k * 0.7) ? '#748eb5' : '#566c8f';
+
+      groups.frontWrap.push({
+        x, y: py, color, size: 2.25, rot: ck * 0.14,
+        text: (row + c) % 2 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA ♥',
+      });
+    }
+  }
+
+  // 6. Lush satin pink ribbon bow + flowing tails at waist (y = 66)
+  for (const side of [-1, 1]) {
+    for (let a = 0; a < 28; a++) {
+      const ang = (a / 28) * Math.PI * 2;
+      groups.bow.push({
+        x: side * (16 + Math.cos(ang) * 20),
+        y: 66 + Math.sin(ang) * (11 + Math.abs(Math.cos(ang)) * 4),
+        color: Math.sin(ang) < 0 ? '#ffc0da' : '#ff5595',
+        size: 2.2, rot: side * 0.12,
+        text: a % 2 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA ♥',
+      });
+    }
+  }
+  for (let r = -2; r <= 2; r++) {
+    for (let c = -2; c <= 2; c++) {
+      groups.bow.push({
+        x: c * 3.5, y: 66 + r * 3.0,
+        color: r < 0 ? '#ffd6e7' : '#ff478a',
+        size: 2.2, rot: 0, text: 'DERYA ♥',
+      });
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let s = 0; s < 16; s++) {
+      const k = s / 15;
+      groups.bow.push({
+        x: side * (7 + k * 28 + Math.sin(k * 4.5) * 6),
+        y: 73 + k * 54,
+        color: s % 3 === 0 ? '#ffb5d4' : '#ff6b9d',
+        size: 2.2, rot: side * 0.3,
+        text: s % 2 === 0 ? 'DERYA SENİ SEVİYORUM' : 'DERYA ♥',
+      });
+    }
+  }
+
+  // 7. Centerpiece glowing pixel "DERYA" inside the center hero flower (0, -64)
   const deryaPortalPixels = [];
   const word = 'DERYA';
   const charW = 5;
   const gap = 1.4;
   const totalCols = word.length * charW + (word.length - 1) * gap;
-  const pixelStep = 1.25;
+  const pixelStep = 1.3;
   const originX = -(totalCols * pixelStep) / 2;
-  const originY = -36 - (7 * pixelStep) / 2;
+  const originY = -64 - (7 * pixelStep) / 2;
 
   for (let ci = 0; ci < word.length; ci++) {
     const grid = FONT_5X7[word[ci]];
@@ -166,7 +293,7 @@ function createRoseData() {
     }
   }
 
-  return { rings, stemItems, deryaPortalPixels };
+  return { groups, deryaPortalPixels };
 }
 
 function createStarfield(count) {
@@ -665,13 +792,12 @@ class StoryRenderer {
     this.resize();
   }
 
-  // Pre-render the 6 spiral rose petal whorls + stem/leaves ONCE at 6x Hi-DPI!
-  // Keeps every "DERYA SENİ SEVİYORUM" crisp up to 4.5x zoom while animating at locked 60fps on mobile.
+  // Pre-render the 7 layered "DERYA SENİ SEVİYORUM" bouquet sprites ONCE at 5x Hi-DPI for silky 60fps!
   bakeRoseSprites() {
-    const minX = -170;
-    const maxX = 170;
-    const minY = -205;
-    const maxY = 195;
+    const minX = -155;
+    const maxX = 155;
+    const minY = -175;
+    const maxY = 165;
     const w = maxX - minX;
     const h = maxY - minY;
     const res = 5;
@@ -694,24 +820,36 @@ class StoryRenderer {
           lastFont = fStr;
         }
         octx.fillStyle = pt.color;
-        octx.save();
-        octx.translate(pt.x, pt.y);
-        octx.rotate(pt.rot);
-        octx.fillText(pt.text, 0, 0);
+        if (Math.abs(pt.rot) > 0.04) {
+          octx.save();
+          octx.translate(pt.x, pt.y);
+          octx.rotate(pt.rot);
+          octx.fillText(pt.text, 0, 0);
+          octx.restore();
+        } else {
+          octx.fillText(pt.text, pt.x, pt.y);
+        }
         if (pt.dot) {
           octx.fillStyle = '#fff5d6';
           octx.beginPath();
-          octx.arc(0, -pt.size * 0.9, 0.75, 0, Math.PI * 2);
+          octx.arc(pt.x, pt.y - pt.size * 1.1, 0.85, 0, Math.PI * 2);
           octx.fill();
         }
-        octx.restore();
       }
       return off;
     };
 
-    const rings = this.bouquet.rings.map(renderGroup);
-    const stem = renderGroup(this.bouquet.stemItems);
-    return { rings, stem, minX, minY, w, h };
+    const g = this.bouquet.groups;
+    const layers = {
+      backWrap: renderGroup(g.backWrap),
+      greenery: renderGroup(g.greenery),
+      wave1: renderGroup(g.wave1),
+      wave2: renderGroup(g.wave2),
+      wave3: renderGroup(g.wave3),
+      frontWrap: renderGroup(g.frontWrap),
+      bow: renderGroup(g.bow),
+    };
+    return { layers, minX, minY, w, h };
   }
 
   resize() {
@@ -1191,140 +1329,178 @@ class StoryRenderer {
     ctx.save();
     ctx.globalAlpha = layerAlpha;
 
-    // Fast-forward bloom cleanly if user starts zooming in early
+    // Fast-forward entrance smoothly if user zooms in early
     const bt = zoom > 1.25 ? Math.max(st, 4.2) : st;
     const isMobile = W < 640;
 
-    // Deep velvet-black starlight behind the glowing rose
+    // Deep starry velvet background
     ctx.font = '10px "JetBrains Mono", monospace';
     for (let i = 0; i < 65; i++) {
       const s = this.stars[i];
       const a = 0.14 + 0.36 * (0.5 + 0.5 * Math.sin(t * 2 + s.twinkle));
-      ctx.fillStyle = i % 3 === 0 ? `rgba(255, 215, 160, ${a * layerAlpha})` : `rgba(255, 195, 220, ${a * layerAlpha})`;
+      ctx.fillStyle = i % 3 === 0 ? `rgba(255, 224, 165, ${a * layerAlpha})` : `rgba(255, 195, 220, ${a * layerAlpha})`;
       ctx.fillText(s.glyph, s.x * W, s.y * H);
     }
 
-    // "One giant rose. The camera is born in its heart, and returns there."
-    // During 0.0s -> 3.4s, camera pulls smoothly OUT from the rose's glowing golden heart (3.3x -> 1.0x)!
-    const birthPull = smoothstep(0.0, 3.4, bt);
-    const introCamScale = lerp(3.15, 1.0, 1 - Math.pow(1 - birthPull, 2.6));
+    // Cinematic camera pull-back from the bouquet's glowing golden heart (2.5x -> 1.0x over 3.0s)
+    const pullProg = smoothstep(0.0, 3.0, bt);
+    const introCamScale = lerp(2.45, 1.0, 1 - Math.pow(1 - pullProg, 2.5));
 
-    // Characters fade in gently at the bottom once the camera pulls out to full rose view
-    const couplePresence = smoothstep(2.1, 3.4, bt) * (1 - smoothstep(1.15, 2.15, zoom));
+    // Swirling golden stardust spiral streaks during the grand entrance (0s -> 2.4s)
+    const swirlAlpha = (1 - smoothstep(1.4, 2.6, bt)) * (1 - smoothstep(1.0, 1.5, zoom));
+    if (swirlAlpha > 0.01) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      for (let i = 0; i < 32; i++) {
+        const ang = (i / 32) * Math.PI * 2 + bt * 1.65;
+        const rad = lerp(18, Math.min(W, H) * 0.44, (bt * 0.45 + hash(i * 31.7)) % 1);
+        ctx.fillStyle = i % 2 === 0
+          ? `rgba(255, 224, 145, ${swirlAlpha * 0.82})`
+          : `rgba(255, 118, 178, ${swirlAlpha * 0.82})`;
+        ctx.fillText(i % 3 === 0 ? '✦' : '♥', cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad * 0.78);
+      }
+      ctx.restore();
+    }
+
+    // Custom couple fades in below once the bouquet finishes its grand reveal
+    const couplePresence = smoothstep(2.0, 3.2, bt) * (1 - smoothstep(1.15, 2.15, zoom));
     if (couplePresence > 0.01) {
-      const groundY = isMobile ? H * 0.80 : H * 0.78;
-      const charScale = isMobile ? clamp(W / 410, 0.82, 1.06) : clamp(Math.min(W, H) / 640, 0.85, 1.24);
+      const groundY = isMobile ? H * 0.82 : H * 0.79;
+      const charScale = isMobile ? clamp(W / 420, 0.78, 1.02) : clamp(Math.min(W, H) / 640, 0.85, 1.24);
       const offset = (zoom - 1) * 150;
 
-      ctx.fillStyle = `rgba(255, 145, 175, ${0.18 * couplePresence})`;
+      ctx.fillStyle = `rgba(255, 150, 190, ${0.18 * couplePresence})`;
       ctx.fillRect(W * 0.08, groundY, W * 0.84, 1);
 
       drawBoy(ctx, W * (isMobile ? 0.16 : 0.20) - offset, groundY, charScale, t, {
-        facing: 1,
-        holdingBouquet: true,
-        alpha: couplePresence,
+        facing: 1, holdingBouquet: true, alpha: couplePresence,
       });
 
       drawGirl(ctx, W * (isMobile ? 0.84 : 0.80) + offset, groundY, charScale, t, {
-        facing: -1,
-        happy: true,
-        alpha: couplePresence,
+        facing: -1, happy: true, alpha: couplePresence,
       });
     }
 
-    // Combine intro camera pull-out with user's interactive zoom back into the rose's heart!
-    const baseFit = isMobile ? clamp(W / 410, 0.62, 0.90) : clamp(Math.min(W, H) / 480, 0.76, 1.32);
-    const zoomScale = baseFit * introCamScale * Math.pow(zoom, 1.52);
+    // Bouquet framing & smooth zoom right into the hero heart flower at (0, -64)
+    const heartY = -64;
+    const baseFit = isMobile ? clamp(W / 380, 0.68, 0.96) : clamp(Math.min(W, H) / 490, 0.74, 1.28);
+    const zoomScale = baseFit * introCamScale * Math.pow(zoom, 1.48);
 
-    // Rose heart is at (0, -36)
-    const heartY = -36;
-    const focusY = lerp(heartY, lerp(6, heartY, smoothstep(1.0, 2.3, zoom)), birthPull);
-    const anchorY = lerp(cy, lerp(isMobile ? H * 0.56 : H * 0.50, cy, smoothstep(1.0, 2.3, zoom)), birthPull);
+    const focusY = lerp(heartY, lerp(-4, heartY, smoothstep(1.0, 2.4, zoom)), pullProg);
+    const anchorY = lerp(cy, lerp(isMobile ? H * 0.52 : H * 0.47, cy, smoothstep(1.0, 2.4, zoom)), pullProg);
+    const gentleSway = Math.sin(t * 1.4) * 0.014 * (1 - smoothstep(2.0, 3.8, zoom));
 
     ctx.save();
     ctx.translate(cx, anchorY);
+    ctx.rotate(gentleSway);
     ctx.scale(zoomScale, zoomScale);
     ctx.translate(0, -focusY);
 
-    // Warm molten golden-crimson heart glow (iconic @pythvisuals rose core!)
-    const heartPulse = 1 + Math.sin(t * 2.6) * 0.07;
-    const heartGlow = ctx.createRadialGradient(0, heartY, 2, 0, heartY, 148 * heartPulse);
-    heartGlow.addColorStop(0, 'rgba(255, 224, 138, 0.52)');
-    heartGlow.addColorStop(0.24, 'rgba(255, 88, 120, 0.30)');
-    heartGlow.addColorStop(0.62, 'rgba(180, 18, 56, 0.14)');
-    heartGlow.addColorStop(1, 'rgba(180, 18, 56, 0)');
+    // Radiant golden-rose aura blooming behind the bouquet
+    const haloPulse = 1 + Math.sin(t * 2.4) * 0.05;
+    const haloMix = smoothstep(0.0, 2.2, bt);
+    const aura = ctx.createRadialGradient(0, -56, 8, 0, -56, 170 * haloMix * haloPulse);
+    aura.addColorStop(0, `rgba(255, 224, 145, ${0.38 * haloMix})`);
+    aura.addColorStop(0.35, `rgba(255, 107, 157, ${0.24 * haloMix})`);
+    aura.addColorStop(1, 'rgba(255, 107, 157, 0)');
     ctx.globalAlpha = layerAlpha;
-    ctx.fillStyle = heartGlow;
+    ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, heartY, 148 * heartPulse, 0, Math.PI * 2);
+    ctx.arc(0, -56, 170 * haloMix * haloPulse, 0, Math.PI * 2);
     ctx.fill();
 
     const sp = this.bouquetSprite;
+    const L = sp.layers;
+    const easeOutBack = (x) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
 
-    // 1. Emerald stem & twin rose leaves grow smoothly downward once petals open (1.7s -> 3.2s)
-    const stemProg = clamp((bt - 1.7) / 1.45, 0, 1);
-    if (stemProg > 0.001) {
-      const easedStem = 1 - Math.pow(1 - stemProg, 2.2);
-      const clipBottom = lerp(42, 195, easedStem);
-      ctx.save();
-      ctx.globalAlpha = layerAlpha * smoothstep(0, 0.35, stemProg);
-      ctx.beginPath();
-      ctx.rect(sp.minX, 36, sp.w, clipBottom - 36);
-      ctx.clip();
-      ctx.drawImage(sp.stem, sp.minX, sp.minY, sp.w, sp.h);
-      ctx.restore();
-    }
-
-    // 2. Six concentric spiral rose whorls unfurling from outer-back to inner-golden-heart!
-    // Each ring blooms outward with a gentle dreamy rotation around the rose heart (0, -36)
-    for (let r = 5; r >= 0; r--) {
-      const startT = r * 0.36;
-      const endT = startT + 1.35;
+    const drawStage = (img, startT, endT, pivX, pivY, startScale = 0.2, startSpin = 0) => {
       const prog = clamp((bt - startT) / (endT - startT), 0, 1);
-      if (prog <= 0.001) continue;
-
-      const eased = 1 - Math.pow(1 - prog, 2.8);
-      const sc = lerp(0.18, 1.0, eased);
-      // Unfurling spiral twist + continuous gentle breathing swirl
-      const spin = lerp((r % 2 === 0 ? -0.65 : 0.65), 0, eased) + Math.sin(t * 0.75 + r * 0.65) * 0.032;
-
+      if (prog <= 0.001) return 0;
+      const eased = easeOutBack(prog);
+      const sc = lerp(startScale, 1.0, eased);
+      const spin = lerp(startSpin, 0, clamp(prog * 1.2, 0, 1));
       ctx.save();
       ctx.globalAlpha = layerAlpha * smoothstep(0, 0.3, prog);
-      ctx.translate(0, heartY);
+      ctx.translate(pivX, pivY);
       ctx.rotate(spin);
       ctx.scale(sc, sc);
-      ctx.translate(0, -heartY);
-      ctx.drawImage(sp.rings[r], sp.minX, sp.minY, sp.w, sp.h);
+      ctx.translate(-pivX, -pivY);
+      ctx.drawImage(img, sp.minX, sp.minY, sp.w, sp.h);
+      ctx.restore();
+      return prog;
+    };
+
+    // 1. Pleated florist back paper unfolds dramatically like a fan (0.35s -> 1.35s)
+    drawStage(L.backWrap, 0.35, 1.35, 0, 56, 0.16, -0.14);
+
+    // 2. Emerald stems & curved leaves surge upward from a light burst at the base (0.15s -> 1.25s)
+    const stemProg = clamp((bt - 0.15) / 1.1, 0, 1);
+    if (stemProg > 0.001) {
+      const easedStem = 1 - Math.pow(1 - stemProg, 2.4);
+      const clipTop = lerp(155, -165, easedStem);
+      ctx.save();
+      ctx.globalAlpha = layerAlpha * smoothstep(0, 0.25, stemProg);
+      ctx.beginPath();
+      ctx.rect(sp.minX, clipTop, sp.w, sp.minY + sp.h - clipTop);
+      ctx.clip();
+      ctx.drawImage(L.greenery, sp.minX, sp.minY, sp.w, sp.h);
       ctx.restore();
     }
 
-    // 3. Glowing golden-rose pollen embers rising gently from the rose heart
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '3.6px "JetBrains Mono", monospace';
-    for (let i = 0; i < 24; i++) {
-      const k = (t * 0.22 + hash(i * 19.3)) % 1;
-      const ang = hash(i * 53.1) * Math.PI * 2 + t * 0.25;
-      const rad = 10 + k * 128;
-      const ex = Math.cos(ang) * rad;
-      const ey = heartY + Math.sin(ang) * rad * 0.85 - k * 24;
-      const a = Math.sin(k * Math.PI) * 0.85;
-      ctx.globalAlpha = layerAlpha * a;
-      ctx.fillStyle = i % 2 === 0 ? '#ffe5a3' : '#ff85ad';
-      ctx.fillText(i % 3 === 0 ? '✦' : '·', ex, ey);
+    // 3. Three staggered waves of 16 tulips/roses bursting open in spiral pop!
+    drawStage(L.wave3, 1.50, 2.45, 0, -90, 0.15, 0.18);  // outer crown + white cipso
+    drawStage(L.wave2, 1.10, 2.05, 0, -76, 0.18, -0.15); // mid lush ring
+    drawStage(L.wave1, 0.65, 1.60, 0, -64, 0.20, 0.14);  // center hero flowers first!
+
+    // 4. Crisp V-fold front florist paper wraps smoothly around the stems (1.45s -> 2.35s)
+    drawStage(L.frontWrap, 1.45, 2.35, 0, 98, 0.18, 0.08);
+
+    // 5. Satin pink ribbon bow ties itself at the waist with a joyful golden shockwave! (2.05s -> 2.95s)
+    const bowProg = drawStage(L.bow, 2.05, 2.95, 0, 68, 0.08, -0.22);
+    if (bowProg > 0.05 && bowProg < 0.98) {
+      const ringR = lerp(8, 128, bowProg);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 215, 150, ${(1 - bowProg) * 0.72})`;
+      ctx.lineWidth = 2.2 * (1 - bowProg) + 0.5;
+      ctx.beginPath();
+      ctx.arc(0, 66, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
-    // 4. Returning to the rose's heart on zoom (2.0x -> 4.3x): crisp "DERYA" + "SENİ SEVİYORUM" shines!
+    // 6. Living golden-rose shimmer sparkles drifting softly up from the bouquet
+    const sparkleAlpha = smoothstep(0.8, 2.2, bt);
+    if (sparkleAlpha > 0.01) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '4px "JetBrains Mono", monospace';
+      for (let i = 0; i < 20; i++) {
+        const k = (t * 0.24 + hash(i * 19.7)) % 1;
+        const sx = (hash(i * 41.7) - 0.5) * 195 + Math.sin(t * 2 + i) * 6;
+        const sy = -30 - k * 125;
+        const tw = Math.sin(k * Math.PI);
+        ctx.globalAlpha = layerAlpha * sparkleAlpha * tw * 0.85;
+        ctx.fillStyle = i % 2 === 0 ? '#ffe5a3' : '#ffd1e3';
+        ctx.fillText(i % 3 === 0 ? '♥' : '✦', sx, sy);
+      }
+    }
+
+    // 7. Zooming into the bouquet heart (2.0x -> 4.3x): crisp "DERYA" + "♥ SENİ SEVİYORUM ♥"!
     const portalGlow = smoothstep(1.9, 3.2, zoom);
     if (portalGlow > 0.02) {
-      const g = ctx.createRadialGradient(0, heartY, 2, 0, heartY, 28);
-      g.addColorStop(0, `rgba(14, 5, 16, ${0.84 * portalGlow})`);
+      const g = ctx.createRadialGradient(0, heartY, 2, 0, heartY, 29);
+      g.addColorStop(0, `rgba(14, 5, 18, ${0.84 * portalGlow})`);
       g.addColorStop(0.65, `rgba(255, 107, 157, ${0.26 * portalGlow})`);
       g.addColorStop(1, 'rgba(255, 107, 157, 0)');
       ctx.globalAlpha = layerAlpha;
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(0, heartY, 28, 0, Math.PI * 2);
+      ctx.arc(0, heartY, 29, 0, Math.PI * 2);
       ctx.fill();
 
       for (const dp of this.bouquet.deryaPortalPixels) {
@@ -1340,19 +1516,19 @@ class StoryRenderer {
         const subA = layerAlpha * smoothstep(0.4, 0.88, portalGlow);
         ctx.globalAlpha = subA * 0.86;
         ctx.fillStyle = '#070812';
-        ctx.fillRect(-38, heartY + 6.4, 76, 5.2);
+        ctx.fillRect(-38, heartY + 6.8, 76, 5.2);
         ctx.globalAlpha = subA * 0.98;
         ctx.fillStyle = '#ffe5a3';
         ctx.font = '600 3.0px "JetBrains Mono", monospace';
-        ctx.fillText('♥ SENİ SEVİYORUM ♥', 0, heartY + 9.0);
+        ctx.fillText('♥ SENİ SEVİYORUM ♥', 0, heartY + 9.4);
 
         ctx.globalAlpha = subA * 0.78;
         ctx.fillStyle = '#070812';
-        ctx.fillRect(-38, heartY + 12.6, 76, 4.4);
+        ctx.fillRect(-38, heartY + 13.0, 76, 4.4);
         ctx.globalAlpha = subA * 0.92;
         ctx.fillStyle = '#ffd1e3';
         ctx.font = '2.4px "JetBrains Mono", monospace';
-        ctx.fillText('✦ kalbine doğru daha da yakınlaştır ✦', 0, heartY + 14.8);
+        ctx.fillText('✦ kalbine doğru daha da yakınlaştır ✦', 0, heartY + 15.2);
       }
     }
 
