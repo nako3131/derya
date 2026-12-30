@@ -30,181 +30,63 @@ function hash(n) {
   return x - Math.floor(x);
 }
 
-// ── TRUE 3D LIVE PARTICLE & TEXT BOUQUET ("DERYA SENİ SEVİYORUM") ──────────
-// Every particle has real 3D coordinates (tx, ty, tz) + swirling cosmic birth origin (sx, sy, sz).
-// Pre-baked tiny colored word stamps make 750+ live 3D rotating words + 650 neon glow particles run at 60fps!
+// ── GORGEOUS PAINTERLY 15-ROSE & TULIP FLORIST BOUQUET + 3D SWIRLING SPARKLE ENTRANCE ─
+// Crystal-clear sculpted roses, velvety shaded petals, emerald leaves, pleated florist paper,
+// satin pink ribbon bow, AND delicate glowing "DERYA SENİ SEVİYORUM" woven right onto every petal!
 function createRoseData() {
-  const particles = [];
-
-  // Palette indices (0..7) mapped to pre-baked word stamps + glow colors
-  const palette = [
-    { name: 'pink',     hex: '#ff6ba8', glow: '#ff9ec8' }, // 0
-    { name: 'crimson',  hex: '#ff2e55', glow: '#ff708d' }, // 1
-    { name: 'gold',     hex: '#ffd166', glow: '#fff0b8' }, // 2
-    { name: 'lavender', hex: '#c58cff', glow: '#e6ccff' }, // 3
-    { name: 'peach',    hex: '#ff7d66', glow: '#ffb8aa' }, // 4
-    { name: 'ivory',    hex: '#fff4f8', glow: '#ffffff' }, // 5
-    { name: 'emerald',  hex: '#4be38e', glow: '#98ffc4' }, // 6
-    { name: 'wrap',     hex: '#89b4eb', glow: '#d1e5ff' }, // 7
-  ];
-
-  // Helper to attach a dramatic 3D swirling cosmic birth point to every target 3D point
-  const addPoint = (tx, ty, tz, colIdx, delay, isWord, scale = 1, wordVariant = 0) => {
-    const id = particles.length;
-    const birthAng = hash(id * 17.3 + 1.1) * Math.PI * 2;
-    const birthRad = 180 + hash(id * 43.9 + 2.7) * 240;
-    const birthY = (hash(id * 71.1 + 3.3) - 0.5) * 340;
-    particles.push({
-      tx, ty, tz,
-      sx: Math.cos(birthAng) * birthRad,
-      sy: birthY,
-      sz: Math.sin(birthAng) * birthRad - 120,
-      colIdx,
-      delay,
-      isWord,
-      scale,
-      wordVariant, // 0 = "DERYA ♥", 1 = "SENİ SEVİYORUM", 2 = "DERYA SENİ SEVİYORUM"
-      phase: hash(id * 97.7) * Math.PI * 2,
-      swirlDir: id % 2 === 0 ? 1 : -1,
-    });
-  };
-
-  // 15 real 3D flower heads arranged in a dome hemisphere (x, y, z)
+  // 15 lush, unmistakable sculpted roses & tulips arranged in a rich florist dome
   const flowers = [
-    { x: 0,    y: -116, z: 14,  c: 1, s: 1.08, ring: 0 }, // top-center crimson rose
-    { x: 0,    y: -66,  z: 46,  c: 0, s: 1.18, ring: 0 }, // HERO front-center pink rose
-    { x: -38,  y: -96,  z: 30,  c: 2, s: 1.00, ring: 1 },
-    { x: 38,   y: -96,  z: 30,  c: 0, s: 1.00, ring: 1 },
-    { x: -32,  y: -52,  z: 38,  c: 1, s: 1.02, ring: 1 },
-    { x: 32,   y: -52,  z: 38,  c: 5, s: 1.02, ring: 1 },
-    { x: 0,    y: -94,  z: -32, c: 3, s: 0.96, ring: 1 },
-    { x: -74,  y: -86,  z: 8,   c: 3, s: 0.94, ring: 2 },
-    { x: 74,   y: -86,  z: 8,   c: 4, s: 0.94, ring: 2 },
-    { x: -58,  y: -114, z: -22, c: 0, s: 0.92, ring: 2 },
-    { x: 58,   y: -114, z: -22, c: 2, s: 0.92, ring: 2 },
-    { x: -64,  y: -46,  z: 10,  c: 4, s: 0.94, ring: 2 },
-    { x: 64,   y: -46,  z: 10,  c: 2, s: 0.94, ring: 2 },
-    { x: -42,  y: -68,  z: -36, c: 5, s: 0.90, ring: 2 },
-    { x: 42,   y: -68,  z: -36, c: 1, s: 0.90, ring: 2 },
+    // Back crown (ring 2)
+    { x: -64, y: -116, s: 0.92, tilt: -0.32, type: 'rose',  ring: 2, pal: ['#ff9ec4', '#e83e79', '#7d0f39'] },
+    { x: -24, y: -134, s: 0.98, tilt: -0.14, type: 'tulip', ring: 2, pal: ['#ffd699', '#f5983d', '#8c3b0a'] },
+    { x: 22,  y: -134, s: 0.98, tilt: 0.14,  type: 'rose',  ring: 2, pal: ['#ff8aa0', '#d91e43', '#6b081d'] },
+    { x: 64,  y: -116, s: 0.92, tilt: 0.32,  type: 'tulip', ring: 2, pal: ['#e6c7ff', '#a864f5', '#4b1f82'] },
+    // Outer sides (ring 2)
+    { x: -94, y: -82,  s: 0.90, tilt: -0.45, type: 'tulip', ring: 2, pal: ['#ffb8c9', '#ff5286', '#8f153e'] },
+    { x: 94,  y: -82,  s: 0.90, tilt: 0.45,  type: 'rose',  ring: 2, pal: ['#ffc2b0', '#f7634d', '#8f2213'] },
+    // Mid lush row (ring 1)
+    { x: -54, y: -88,  s: 1.04, tilt: -0.22, type: 'rose',  ring: 1, pal: ['#fff6f9', '#f7dce6', '#a87d90'] },
+    { x: -16, y: -96,  s: 1.08, tilt: -0.07, type: 'rose',  ring: 1, pal: ['#ff7fa1', '#d91a47', '#6e0720'] },
+    { x: 20,  y: -96,  s: 1.08, tilt: 0.08,  type: 'tulip', ring: 1, pal: ['#ffb3d1', '#ff4d8c', '#8a1240'] },
+    { x: 56,  y: -88,  s: 1.04, tilt: 0.22,  type: 'rose',  ring: 1, pal: ['#ffe3a6', '#f2a93b', '#874c0c'] },
+    // Front lush row (ring 1 & hero ring 0)
+    { x: -64, y: -48,  s: 0.98, tilt: -0.28, type: 'rose',  ring: 1, pal: ['#ffc6b8', '#f26a57', '#8a2318'] },
+    { x: -30, y: -54,  s: 1.06, tilt: -0.12, type: 'tulip', ring: 0, pal: ['#ff88a8', '#e32450', '#700a23'] },
+    { x: 30,  y: -54,  s: 1.06, tilt: 0.12,  type: 'rose',  ring: 0, pal: ['#fff5f8', '#f5d7e2', '#9e7586'] },
+    { x: 64,  y: -48,  s: 0.98, tilt: 0.28,  type: 'tulip', ring: 1, pal: ['#e0beff', '#9c59eb', '#461d7a'] },
+    // HERO FRONT-CENTER VELVET ROSE (ring 0)
+    { x: 0,   y: -64,  s: 1.24, tilt: 0.0,   type: 'rose',  ring: 0, pal: ['#ffb0cb', '#e82357', '#6e0622'] },
   ];
 
-  // 1. 3D Emerald Stems & Curved Leaves (arrive first: delay 0.10 -> 0.55)
-  for (let i = 0; i < flowers.length; i++) {
-    const f = flowers[i];
-    for (let s = 0; s <= 12; s++) {
-      const k = s / 12;
-      const sx = k < 0.72 ? lerp(f.x, f.x * 0.08, k / 0.72) : lerp(f.x * 0.08, -f.x * 0.18, (k - 0.72) / 0.28);
-      const sz = k < 0.72 ? lerp(f.z, f.z * 0.08, k / 0.72) : lerp(f.z * 0.08, -f.z * 0.18, (k - 0.72) / 0.28);
-      const sy = lerp(f.y + 18, 146, k);
-      addPoint(sx, sy, sz, 6, 0.12 + (1 - k) * 0.35, s % 4 === 0, 0.75, 0);
-    }
-  }
-  // 4 sweeping 3D leaves flaring around the bouquet collar
-  for (let li = 0; li < 4; li++) {
-    const ang = (li / 4) * Math.PI * 2 + 0.5;
-    for (let u = 0; u < 14; u++) {
-      const uk = u / 13;
-      const rad = 28 + uk * 82;
-      const ly = 16 - uk * 58 + uk * uk * 28;
-      addPoint(Math.cos(ang) * rad, ly, Math.sin(ang) * rad * 0.75, 6, 0.28 + uk * 0.32, u % 3 === 0, 0.82, 0);
-    }
+  // Swirling 3D stardust sparkles for the dramatic cosmic entrance!
+  const sparkles = [];
+  const sparkColors = ['#ffd98e', '#ff7aa8', '#ff4778', '#fff0f5', '#c59cff', '#6ee8a2'];
+  for (let i = 0; i < 190; i++) {
+    const ang = hash(i * 19.3) * Math.PI * 2;
+    const rad = 35 + hash(i * 47.1) * 210;
+    sparkles.push({
+      ang,
+      rad,
+      y0: (hash(i * 71.7) - 0.5) * 320,
+      tx: (hash(i * 31.3) - 0.5) * 190,
+      ty: -135 + hash(i * 89.1) * 220,
+      col: sparkColors[i % sparkColors.length],
+      size: 2.2 + hash(i * 53.9) * 3.4,
+      delay: hash(i * 13.1) * 0.7,
+      dir: i % 2 === 0 ? 1 : -1,
+      phase: hash(i * 97.3) * 6.28,
+    });
   }
 
-  // 2. 3D Sculpted Florist Cone Wrap (real 3D cone around Y axis! delay 0.35 -> 0.90)
-  for (let row = 0; row < 14; row++) {
-    const k = row / 13; // 0 = wide top collar, 1 = narrow bottom cone
-    const y = lerp(-24, 128, k);
-    const rad = lerp(96, 17, Math.pow(k, 0.9));
-    const segs = Math.max(8, Math.round(lerp(24, 8, k)));
-    for (let c = 0; c < segs; c++) {
-      const ang = (c / segs) * Math.PI * 2 + row * 0.12;
-      // Front V-dip on the front side (sin(ang) > 0) for real florist origami neckline!
-      const frontFactor = Math.max(0, Math.sin(ang));
-      const vDip = frontFactor * 26 * (1 - k * 0.8);
-      const backFlare = Math.max(0, -Math.sin(ang)) * -32 * (1 - k);
-      const px = Math.cos(ang) * rad;
-      const pz = Math.sin(ang) * rad * 0.82;
-      const py = y + vDip + backFlare;
-      const isWord = (row + c) % 3 === 0;
-      addPoint(px, py, pz, 7, 0.35 + (1 - k) * 0.48, isWord, isWord ? 0.72 : 1.0, (row + c) % 2);
-    }
-  }
-
-  // 3. 15 REAL 3D SPIRAL ROSES / TULIPS (each built from 3D golden-angle spiral petals! delay 0.55 -> 1.45)
-  const goldenAng = 2.39996323;
-  for (let i = 0; i < flowers.length; i++) {
-    const f = flowers[i];
-    const baseDelay = 0.55 + f.ring * 0.28 + hash(i * 19.3) * 0.18;
-    // 44 3D spiral petal points per flower -> 660 glowing 3D floral words + rim sparks!
-    const count = i === 1 ? 56 : 42;
-    for (let p = 0; p < count; p++) {
-      const pk = p / (count - 1); // 0 = golden inner bud -> 1 = wide outer curled petals
-      const ang = p * goldenAng + i * 0.7;
-      const r = Math.pow(pk, 0.65) * 26 * f.s;
-      // Real 3D chalice / rose cup curve!
-      const cupY = -Math.sin(pk * Math.PI * 0.85) * 14 * f.s + pk * 10 * f.s;
-      const lx = Math.cos(ang) * r;
-      const lz = Math.sin(ang) * r;
-      const ly = cupY;
-
-      // Inner core glows warm gold, outer petals take the flower's rich color
-      const col = pk < 0.16 ? 2 : f.c;
-      const isWord = p % 2 === 0;
-      const variant = p % 6 === 0 ? 2 : p % 4 === 0 ? 1 : 0;
-      addPoint(
-        f.x + lx, f.y + ly, f.z + lz,
-        col,
-        baseDelay + pk * 0.42,
-        isWord,
-        (0.76 + pk * 0.34) * f.s,
-        variant
-      );
-    }
-  }
-
-  // 4. Sparkling White Baby's Breath (cipso) floating in 3D between blossoms (delay 1.15 -> 1.65)
-  for (let i = 0; i < 48; i++) {
-    const ang = hash(i * 23.1) * Math.PI * 2;
-    const rad = 28 + hash(i * 41.7) * 76;
-    const cy = -44 - hash(i * 67.3) * 86;
-    addPoint(Math.cos(ang) * rad, cy, Math.sin(ang) * rad * 0.7, 5, 1.15 + hash(i * 13.7) * 0.45, false, 1.35, 0);
-  }
-
-  // 5. Luminous 3D Satin Pink Ribbon Bow at the front waist (y = 64, z = 44, delay 1.35 -> 1.90)
-  for (let a = 0; a < 48; a++) {
-    const ang = (a / 48) * Math.PI * 2;
-    // Infinity-loop 3D satin bow
-    const bx = Math.sin(ang) * 42;
-    const by = 64 + Math.sin(ang * 2) * 14;
-    const bz = 36 + Math.cos(ang) * 10;
-    addPoint(bx, by, bz, 0, 1.35 + (a / 48) * 0.45, a % 3 === 0, 0.82, 0);
-  }
-  // Twin S-curved ribbon tails hanging in front
-  for (const side of [-1, 1]) {
-    for (let s = 0; s < 14; s++) {
-      const k = s / 13;
-      addPoint(
-        side * (8 + k * 30 + Math.sin(k * 4.2) * 6),
-        70 + k * 56,
-        38 + Math.sin(k * 3) * 6,
-        0,
-        1.55 + k * 0.35,
-        s % 3 === 0,
-        0.78,
-        1
-      );
-    }
-  }
-
-  // 6. Centerpiece glowing pixel "DERYA" inside the front hero rose (0, -66)
+  // Centerpiece glowing pixel "DERYA" inside the center hero rose (0, -64)
   const deryaPortalPixels = [];
   const word = 'DERYA';
   const charW = 5;
   const gap = 1.4;
   const totalCols = word.length * charW + (word.length - 1) * gap;
-  const pixelStep = 1.35;
+  const pixelStep = 1.3;
   const originX = -(totalCols * pixelStep) / 2;
-  const originY = -66 - (7 * pixelStep) / 2;
+  const originY = -64 - (7 * pixelStep) / 2;
 
   for (let ci = 0; ci < word.length; ci++) {
     const grid = FONT_5X7[word[ci]];
@@ -221,7 +103,142 @@ function createRoseData() {
     }
   }
 
-  return { particles, palette, deryaPortalPixels };
+  return { flowers, sparkles, deryaPortalPixels };
+}
+
+// Helper: draw a genuinely gorgeous layered velvety ROSE on Canvas 2D
+function drawSculptedRose(octx, x, y, s, tilt, pal) {
+  const [hi, mid, lo] = pal;
+  octx.save();
+  octx.translate(x, y);
+  octx.rotate(tilt);
+  octx.scale(s, s);
+
+  // Outer 6 wide scalloped rose petals
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.25;
+    octx.save();
+    octx.rotate(a);
+    const g = octx.createRadialGradient(0, -10, 2, 0, -14, 18);
+    g.addColorStop(0, lo);
+    g.addColorStop(0.55, mid);
+    g.addColorStop(1, hi);
+    octx.fillStyle = g;
+    octx.beginPath();
+    octx.ellipse(0, -13, 12.5, 11.5, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.strokeStyle = 'rgba(255, 240, 246, 0.35)';
+    octx.lineWidth = 0.65;
+    octx.stroke();
+    octx.restore();
+  }
+
+  // Mid 5 cupped overlapping petals
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.72;
+    octx.save();
+    octx.rotate(a);
+    const g = octx.createRadialGradient(0, -6, 1, 0, -9, 13);
+    g.addColorStop(0, lo);
+    g.addColorStop(0.6, mid);
+    g.addColorStop(1, hi);
+    octx.fillStyle = g;
+    octx.beginPath();
+    octx.ellipse(0, -8.5, 9.2, 8.2, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.strokeStyle = 'rgba(255, 244, 248, 0.42)';
+    octx.lineWidth = 0.6;
+    octx.stroke();
+    octx.restore();
+  }
+
+  // Inner spiral bud heart
+  const coreG = octx.createRadialGradient(0, -2, 1, 0, 0, 9);
+  coreG.addColorStop(0, '#ffe8b8');
+  coreG.addColorStop(0.45, hi);
+  coreG.addColorStop(1, lo);
+  octx.fillStyle = coreG;
+  octx.beginPath();
+  octx.arc(0, 0, 8.2, 0, Math.PI * 2);
+  octx.fill();
+
+  // Delicate spiral crease lines inside the rose heart
+  octx.strokeStyle = lo;
+  octx.lineWidth = 0.9;
+  octx.beginPath();
+  for (let t = 0; t < 18; t++) {
+    const ang = t * 0.55;
+    const r = t * 0.42;
+    const px = Math.cos(ang) * r;
+    const py = Math.sin(ang) * r;
+    if (t === 0) octx.moveTo(px, py);
+    else octx.lineTo(px, py);
+  }
+  octx.stroke();
+
+  // Crisp luminous micro-calligraphy "DERYA SENİ SEVİYORUM" curved gracefully on the rose petals!
+  octx.fillStyle = 'rgba(255, 250, 240, 0.86)';
+  octx.font = '600 2.15px "JetBrains Mono", monospace';
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText('DERYA SENİ SEVİYORUM', 0, -14.5);
+  octx.fillText('DERYA ♥', 0, 14.2);
+
+  octx.restore();
+}
+
+// Helper: draw a genuinely gorgeous 3-petal cupped TULIP on Canvas 2D
+function drawSculptedTulip(octx, x, y, s, tilt, pal) {
+  const [hi, mid, lo] = pal;
+  octx.save();
+  octx.translate(x, y);
+  octx.rotate(tilt);
+  octx.scale(s, s);
+
+  // Left & right side tulip petals
+  for (const side of [-1, 1]) {
+    octx.save();
+    octx.rotate(side * 0.24);
+    const g = octx.createLinearGradient(0, -24, 0, 16);
+    g.addColorStop(0, hi);
+    g.addColorStop(0.55, mid);
+    g.addColorStop(1, lo);
+    octx.fillStyle = g;
+    octx.beginPath();
+    octx.moveTo(0, 16);
+    octx.bezierCurveTo(side * 18, 12, side * 17, -14, side * 4, -22);
+    octx.bezierCurveTo(side * -4, -14, side * -6, 6, 0, 16);
+    octx.fill();
+    octx.strokeStyle = 'rgba(255, 245, 250, 0.35)';
+    octx.lineWidth = 0.65;
+    octx.stroke();
+    octx.restore();
+  }
+
+  // Center overlapping chalice petal
+  const cg = octx.createLinearGradient(0, -26, 0, 17);
+  cg.addColorStop(0, hi);
+  cg.addColorStop(0.52, mid);
+  cg.addColorStop(1, lo);
+  octx.fillStyle = cg;
+  octx.beginPath();
+  octx.moveTo(0, 17);
+  octx.bezierCurveTo(-15, 12, -14, -16, 0, -25);
+  octx.bezierCurveTo(14, -16, 15, 12, 0, 17);
+  octx.fill();
+  octx.strokeStyle = 'rgba(255, 248, 252, 0.45)';
+  octx.lineWidth = 0.7;
+  octx.stroke();
+
+  // Micro-calligraphy on the tulip cup
+  octx.fillStyle = 'rgba(255, 250, 242, 0.88)';
+  octx.font = '600 2.05px "JetBrains Mono", monospace';
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText('DERYA SENİ SEVİYORUM', 0, -6.5);
+  octx.fillText('DERYA ♥', 0, 3.2);
+
+  octx.restore();
 }
 
 function createStarfield(count) {
@@ -720,60 +737,221 @@ class StoryRenderer {
     this.resize();
   }
 
-  // Pre-bake tiny ultra-crisp glowing word stamps (8 colors x 3 phrases) + neon glow orbs!
-  // Drawing 1,300+ LIVE 3D rotating & flying particles/words via drawImage runs at locked 60fps on phones!
+  // Pre-render the ultra-detailed painterly florist bouquet into 7 crisp 5x Hi-DPI animated layers!
+  // Unmistakably looks like a luxury flower bouquet at 1x AND crisp "DERYA SENİ SEVİYORUM" on every petal at 3.2x!
   bakeRoseSprites() {
-    const phrases = ['DERYA ♥', 'SENİ SEVİYORUM', 'DERYA SENİ SEVİYORUM'];
-    const stamps = []; // stamps[colIdx][variant] -> { canvas, w, h }
-    const orbs = [];   // orbs[colIdx] -> glowing neon dot sprite
+    const minX = -155;
+    const maxX = 155;
+    const minY = -175;
+    const maxY = 170;
+    const w = maxX - minX;
+    const h = maxY - minY;
+    const res = 5;
 
-    for (let ci = 0; ci < this.bouquet.palette.length; ci++) {
-      const pal = this.bouquet.palette[ci];
-      const row = [];
-      for (let vi = 0; vi < phrases.length; vi++) {
-        const txt = phrases[vi];
-        const fontSize = 18;
-        const off = document.createElement('canvas');
-        const octx = off.getContext('2d');
-        octx.font = `600 ${fontSize}px "JetBrains Mono", monospace`;
-        const tw = Math.ceil(octx.measureText(txt).width) + 18;
-        const th = 32;
-        off.width = tw;
-        off.height = th;
+    const makeCanvas = (drawFn) => {
+      const off = document.createElement('canvas');
+      off.width = Math.round(w * res);
+      off.height = Math.round(h * res);
+      const octx = off.getContext('2d');
+      octx.scale(res, res);
+      octx.translate(-minX, -minY);
+      drawFn(octx);
+      return off;
+    };
 
-        const c2 = off.getContext('2d');
-        c2.font = `600 ${fontSize}px "JetBrains Mono", monospace`;
-        c2.textAlign = 'center';
-        c2.textBaseline = 'middle';
-        c2.shadowColor = pal.glow;
-        c2.shadowBlur = 8;
-        c2.fillStyle = pal.hex;
-        c2.fillText(txt, tw / 2, th / 2);
-        c2.shadowBlur = 0;
-        c2.fillStyle = pal.glow;
-        c2.globalAlpha = 0.55;
-        c2.fillText(txt, tw / 2, th / 2);
-
-        row.push({ canvas: off, w: tw / 4.2, h: th / 4.2 });
+    // 1. Back pleated luxury florist paper (creamy pearl-lavender & gold trim!)
+    const backWrap = makeCanvas((octx) => {
+      const sheets = [
+        { pts: [[0, 62], [-126, -78], [-82, -162], [-12, -138], [0, 62]], c1: '#e6ddd8', c2: '#b8a8ad' },
+        { pts: [[0, 62], [126, -78], [82, -162], [12, -138], [0, 62]],   c1: '#efe7e2', c2: '#c4b4b9' },
+        { pts: [[0, 62], [-78, -148], [0, -168], [78, -148], [0, 62]],   c1: '#f7f0eb', c2: '#cfbfc5' },
+      ];
+      for (const sh of sheets) {
+        const g = octx.createLinearGradient(0, -165, 0, 62);
+        g.addColorStop(0, sh.c1);
+        g.addColorStop(1, sh.c2);
+        octx.fillStyle = g;
+        octx.beginPath();
+        sh.pts.forEach(([px, py], i) => (i === 0 ? octx.moveTo(px, py) : octx.lineTo(px, py)));
+        octx.closePath();
+        octx.fill();
+        octx.strokeStyle = 'rgba(245, 201, 123, 0.78)';
+        octx.lineWidth = 1.2;
+        octx.stroke();
       }
-      stamps.push(row);
+      // Subtle watermark calligraphy on the back paper
+      octx.fillStyle = 'rgba(135, 86, 108, 0.25)';
+      octx.font = '600 3.0px "JetBrains Mono", monospace';
+      octx.textAlign = 'center';
+      octx.fillText('DERYA SENİ SEVİYORUM', -54, -132);
+      octx.fillText('DERYA SENİ SEVİYORUM', 54, -132);
+    });
 
-      // Neon glowing particle orb
-      const orb = document.createElement('canvas');
-      orb.width = 24;
-      orb.height = 24;
-      const gctx = orb.getContext('2d');
-      const grad = gctx.createRadialGradient(12, 12, 1, 12, 12, 11);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.32, pal.glow);
-      grad.addColorStop(0.68, pal.hex);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      gctx.fillStyle = grad;
-      gctx.fillRect(0, 0, 24, 24);
-      orbs.push(orb);
-    }
+    // 2. Emerald green stems & lush veined rose leaves
+    const greenery = makeCanvas((octx) => {
+      // Stems converging neatly through waist and showing below wrapper cone
+      for (const f of this.bouquet.flowers) {
+        const sg = octx.createLinearGradient(f.x, f.y, 0, 152);
+        sg.addColorStop(0, '#5ad68e');
+        sg.addColorStop(0.6, '#2d8f59');
+        sg.addColorStop(1, '#1b5c38');
+        octx.strokeStyle = sg;
+        octx.lineWidth = 3.2;
+        octx.lineCap = 'round';
+        octx.beginPath();
+        octx.moveTo(f.x, f.y + 12);
+        octx.quadraticCurveTo(f.x * 0.22, 58, -f.x * 0.14, 150);
+        octx.stroke();
+      }
+      // 8 sculpted pointed emerald leaves fanning out around the bouquet
+      const leafSpecs = [
+        [-92, -38, -0.95, 1.0], [-104, -64, -1.2, 0.92], [-78, -118, -0.68, 0.88], [-38, -142, -0.25, 0.82],
+        [92, -38, 0.95, 1.0],   [104, -64, 1.2, 0.92],   [78, -118, 0.68, 0.88],   [38, -142, 0.25, 0.82],
+      ];
+      for (const [lx, ly, ang, sc] of leafSpecs) {
+        octx.save();
+        octx.translate(lx, ly);
+        octx.rotate(ang);
+        octx.scale(sc, sc);
+        const lg = octx.createLinearGradient(0, 18, 0, -28);
+        lg.addColorStop(0, '#1e6b40');
+        lg.addColorStop(0.55, '#3bb873');
+        lg.addColorStop(1, '#7ff0ae');
+        octx.fillStyle = lg;
+        octx.beginPath();
+        octx.moveTo(0, 18);
+        octx.bezierCurveTo(-16, 4, -12, -18, 0, -28);
+        octx.bezierCurveTo(12, -18, 16, 4, 0, 18);
+        octx.fill();
+        // Central leaf vein
+        octx.strokeStyle = 'rgba(200, 255, 224, 0.55)';
+        octx.lineWidth = 0.8;
+        octx.beginPath();
+        octx.moveTo(0, 16);
+        octx.lineTo(0, -24);
+        octx.stroke();
+        octx.restore();
+      }
+    });
 
-    return { stamps, orbs };
+    // 3. Three staggered bloom layers of sculpted roses & tulips + white cipso baby's breath!
+    const drawFlowerGroup = (ringIdx, includeCipso = false) => makeCanvas((octx) => {
+      for (const f of this.bouquet.flowers) {
+        if (f.ring !== ringIdx) continue;
+        if (f.type === 'rose') drawSculptedRose(octx, f.x, f.y, f.s, f.tilt, f.pal);
+        else drawSculptedTulip(octx, f.x, f.y, f.s, f.tilt, f.pal);
+      }
+      if (includeCipso) {
+        const spots = [
+          [-78, -98], [-44, -112], [0, -122], [44, -112], [78, -98],
+          [-82, -62], [-42, -72], [42, -72], [82, -62], [-18, -42], [18, -42],
+        ];
+        for (const [bx, by] of spots) {
+          for (let d = 0; d < 6; d++) {
+            const a = (d / 6) * Math.PI * 2 + bx;
+            const r = 3.5 + (d % 2) * 4.5;
+            octx.fillStyle = d % 2 === 0 ? '#ffffff' : '#ffeef5';
+            octx.beginPath();
+            octx.arc(bx + Math.cos(a) * r, by + Math.sin(a) * r, 2.2, 0, Math.PI * 2);
+            octx.fill();
+          }
+        }
+      }
+    });
+
+    const wave3 = drawFlowerGroup(2, true);
+    const wave2 = drawFlowerGroup(1, false);
+    const wave1 = drawFlowerGroup(0, false);
+
+    // 4. Front V-fold luxury florist wrapper cone (overlapping cream-rose sheets with gold border!)
+    const frontWrap = makeCanvas((octx) => {
+      // Left diagonal wrap wing
+      const lg = octx.createLinearGradient(-105, -24, 24, 130);
+      lg.addColorStop(0, '#f5ebe6');
+      lg.addColorStop(0.55, '#d9c4cb');
+      lg.addColorStop(1, '#a88f9a');
+      octx.fillStyle = lg;
+      octx.beginPath();
+      octx.moveTo(-104, -22);
+      octx.lineTo(18, 42);
+      octx.lineTo(14, 128);
+      octx.lineTo(-18, 128);
+      octx.closePath();
+      octx.fill();
+      octx.strokeStyle = 'rgba(245, 201, 123, 0.85)';
+      octx.lineWidth = 1.3;
+      octx.stroke();
+
+      // Right overlapping diagonal wrap wing
+      const rg = octx.createLinearGradient(105, -24, -22, 130);
+      rg.addColorStop(0, '#fff7f2');
+      rg.addColorStop(0.55, '#e8d5db');
+      rg.addColorStop(1, '#ba9fab');
+      octx.fillStyle = rg;
+      octx.beginPath();
+      octx.moveTo(104, -22);
+      octx.lineTo(-20, 46);
+      octx.lineTo(-14, 128);
+      octx.lineTo(18, 128);
+      octx.closePath();
+      octx.fill();
+      octx.strokeStyle = 'rgba(245, 201, 123, 0.9)';
+      octx.lineWidth = 1.3;
+      octx.stroke();
+
+      // Elegant calligraphy printed on the florist wrap!
+      octx.fillStyle = 'rgba(130, 52, 84, 0.72)';
+      octx.font = '600 4.2px "JetBrains Mono", monospace';
+      octx.textAlign = 'center';
+      octx.fillText('DERYA SENİ SEVİYORUM', 0, 102);
+    });
+
+    // 5. Lush glossy satin pink ribbon bow + flowing tails at waist (y = 66)
+    const bow = makeCanvas((octx) => {
+      // Flowing ribbon tails
+      for (const side of [-1, 1]) {
+        const tg = octx.createLinearGradient(0, 68, side * 34, 130);
+        tg.addColorStop(0, '#d92667');
+        tg.addColorStop(0.5, '#ff6ea3');
+        tg.addColorStop(1, '#ffb5d1');
+        octx.strokeStyle = tg;
+        octx.lineWidth = 7.5;
+        octx.lineCap = 'round';
+        octx.beginPath();
+        octx.moveTo(side * 4, 68);
+        octx.bezierCurveTo(side * 12, 92, side * 28, 104, side * 34, 128);
+        octx.stroke();
+      }
+      // Left & right satin bow loops
+      for (const side of [-1, 1]) {
+        const bg = octx.createRadialGradient(side * 20, 62, 2, side * 22, 66, 26);
+        bg.addColorStop(0, '#ffd4e6');
+        bg.addColorStop(0.45, '#ff5c99');
+        bg.addColorStop(1, '#b81852');
+        octx.fillStyle = bg;
+        octx.beginPath();
+        octx.moveTo(0, 66);
+        octx.bezierCurveTo(side * 22, 44, side * 46, 52, side * 42, 68);
+        octx.bezierCurveTo(side * 38, 84, side * 16, 80, 0, 66);
+        octx.fill();
+        octx.strokeStyle = 'rgba(255, 232, 242, 0.55)';
+        octx.lineWidth = 0.8;
+        octx.stroke();
+      }
+      // Waist wrap band + center satin knot
+      octx.fillStyle = '#e0286b';
+      octx.fillRect(-16, 61, 32, 9);
+      const kg = octx.createRadialGradient(-2, 64, 1, 0, 66, 9);
+      kg.addColorStop(0, '#ffe0ed');
+      kg.addColorStop(0.55, '#ff4d8d');
+      kg.addColorStop(1, '#a61248');
+      octx.fillStyle = kg;
+      octx.beginPath();
+      octx.arc(0, 66, 8.2, 0, Math.PI * 2);
+      octx.fill();
+    });
+
+    return { layers: { backWrap, greenery, wave3, wave2, wave1, frontWrap, bow }, minX, minY, w, h };
   }
 
   resize() {
@@ -1040,13 +1218,18 @@ class StoryRenderer {
       alpha: boyAlpha,
     });
 
-    // 9-month passing counter + whispered self-deception lies floating in the rain
-    const monthsPassed = Math.min(9, Math.floor(st / 0.85) + 1);
+    // 1 yıl 13 gün passing counter + whispered self-deception lies floating in the rain
+    const totalDays = Math.min(378, Math.floor(st * 62) + 1);
+    const timeLabel = totalDays >= 378
+      ? '1 yıl 13 gün'
+      : totalDays >= 365
+      ? `1 yıl ${totalDays - 365} gün`
+      : `${Math.max(1, Math.floor(totalDays / 30))}. ay`;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = '500 11px "JetBrains Mono", monospace';
-    ctx.fillStyle = 'rgba(170, 198, 240, 0.72)';
-    ctx.fillText(`geçen zaman · ${monthsPassed}. ay / 9 ay`, W * 0.5, groundY - 142);
+    ctx.fillStyle = 'rgba(170, 198, 240, 0.78)';
+    ctx.fillText(`geçen zaman · ${timeLabel} / 1 yıl 13 gün`, W * 0.5, groundY - 142);
     ctx.restore();
 
     if (st > 1.2) {
@@ -1253,11 +1436,11 @@ class StoryRenderer {
     ctx.save();
     ctx.globalAlpha = layerAlpha;
 
-    // Fast-forward particle assembly cleanly if user zooms in early
-    const bt = zoom > 1.3 ? Math.max(st, 3.8) : st;
+    // Fast-forward entrance smoothly if user zooms in early
+    const bt = zoom > 1.25 ? Math.max(st, 4.2) : st;
     const isMobile = W < 640;
 
-    // Deep starry velvet space behind the 3D glowing bouquet
+    // Deep starry night sky
     ctx.font = '10px "JetBrains Mono", monospace';
     for (let i = 0; i < 65; i++) {
       const s = this.stars[i];
@@ -1266,8 +1449,8 @@ class StoryRenderer {
       ctx.fillText(s.glyph, s.x * W, s.y * H);
     }
 
-    // Custom couple fades in below once the 3D bouquet finishes assembling
-    const couplePresence = smoothstep(2.1, 3.4, bt) * (1 - smoothstep(1.15, 2.15, zoom));
+    // Custom couple fades in below once the bouquet finishes its grand reveal
+    const couplePresence = smoothstep(2.1, 3.3, bt) * (1 - smoothstep(1.15, 2.15, zoom));
     if (couplePresence > 0.01) {
       const groundY = isMobile ? H * 0.82 : H * 0.80;
       const charScale = isMobile ? clamp(W / 420, 0.78, 1.02) : clamp(Math.min(W, H) / 640, 0.85, 1.24);
@@ -1285,142 +1468,148 @@ class StoryRenderer {
       });
     }
 
-    // TRUE 3D CAMERA & LIVING ORBITAL ROTATION!
-    // During 0..2.8s: dramatic 3D spin as 1,200+ glowing particles & "DERYA SENİ SEVİYORUM" words
-    // fly in along 3D spiral vortex paths from deep space and assemble into a glowing 3D bouquet!
-    const heartY = -66;
-    const baseFit = isMobile ? clamp(W / 370, 0.72, 1.02) : clamp(Math.min(W, H) / 480, 0.78, 1.32);
-    const zoomScale = baseFit * Math.pow(zoom, 1.48);
+    const heartY = -64;
+    const pullProg = smoothstep(0.0, 2.9, bt);
+    const introCamScale = lerp(2.15, 1.0, 1 - Math.pow(1 - pullProg, 2.5));
+    const baseFit = isMobile ? clamp(W / 375, 0.70, 0.98) : clamp(Math.min(W, H) / 485, 0.76, 1.30);
+    const zoomScale = baseFit * introCamScale * Math.pow(zoom, 1.48);
 
-    const anchorY = lerp(isMobile ? H * 0.51 : H * 0.48, cy, smoothstep(1.0, 2.3, zoom));
-    const focusY = lerp(-4, heartY, smoothstep(1.0, 2.3, zoom));
+    const focusY = lerp(heartY, lerp(-4, heartY, smoothstep(1.0, 2.3, zoom)), pullProg);
+    const anchorY = lerp(cy, lerp(isMobile ? H * 0.52 : H * 0.48, cy, smoothstep(1.0, 2.3, zoom)), pullProg);
+    const gentleSway = Math.sin(t * 1.4) * 0.022 * (1 - smoothstep(2.0, 3.8, zoom));
 
-    // Real 3D rotation around Y axis: sweeping dramatic entrance spin -> gentle living 3D orbit -> straightens on deep zoom
-    const introSpin = (1 - smoothstep(0.0, 3.2, bt)) * 2.4;
-    const liveOrbit = Math.sin(t * 0.65) * 0.42 * (1 - smoothstep(1.8, 3.4, zoom));
-    const rotY = introSpin + liveOrbit;
-    const cosY = Math.cos(rotY);
-    const sinY = Math.sin(rotY);
+    ctx.save();
+    ctx.translate(cx, anchorY);
+    ctx.rotate(gentleSway);
+    ctx.scale(zoomScale, zoomScale);
+    ctx.translate(0, -focusY);
 
-    // Subtle 3D X tilt so you look slightly down into the 15 blooming 3D roses!
-    const rotX = 0.20 * (1 - smoothstep(2.0, 3.6, zoom));
-    const cosX = Math.cos(rotX);
-    const sinX = Math.sin(rotX);
-
-    const fov = 420;
-    const sp = this.bouquetSprite;
-    const pts = this.bouquet.particles;
-
-    // Warm radiant golden-rose core glow behind the 3D bouquet
-    const haloPulse = 1 + Math.sin(t * 2.6) * 0.06;
-    const haloMix = smoothstep(0.2, 2.2, bt);
-    const glowR = 165 * zoomScale * haloPulse;
-    const aura = ctx.createRadialGradient(cx, anchorY - 40 * zoomScale, 6, cx, anchorY - 40 * zoomScale, glowR);
-    aura.addColorStop(0, `rgba(255, 218, 140, ${0.34 * haloMix * layerAlpha})`);
-    aura.addColorStop(0.38, `rgba(255, 88, 145, ${0.22 * haloMix * layerAlpha})`);
-    aura.addColorStop(1, 'rgba(255, 88, 145, 0)');
+    // Warm radiant golden-rose glow behind the bouquet
+    const haloPulse = 1 + Math.sin(t * 2.5) * 0.06;
+    const haloMix = smoothstep(0.1, 2.0, bt);
+    const aura = ctx.createRadialGradient(0, -56, 10, 0, -56, 175 * haloMix * haloPulse);
+    aura.addColorStop(0, `rgba(255, 224, 150, ${0.38 * haloMix})`);
+    aura.addColorStop(0.38, `rgba(255, 102, 156, ${0.24 * haloMix})`);
+    aura.addColorStop(1, 'rgba(255, 102, 156, 0)');
+    ctx.globalAlpha = layerAlpha;
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(cx, anchorY - 40 * zoomScale, glowR, 0, Math.PI * 2);
+    ctx.arc(0, -56, 175 * haloMix * haloPulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Additive neon glow pass for true viral creative-coding luminescence!
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-
-    const wordOpacityBoost = smoothstep(1.15, 2.4, zoom);
-
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      // Individual staggered 3D spiral flight from space into the bouquet!
-      const rawProg = clamp((bt - p.delay) / 1.35, 0, 1);
-      if (rawProg <= 0.001) continue;
-
-      const ease = 1 - Math.pow(1 - rawProg, 3.0);
-      const flightSpin = (1 - ease) * 3.2 * p.swirlDir;
-      const cf = Math.cos(flightSpin);
-      const sf = Math.sin(flightSpin);
-
-      // Interpolated 3D position with spiral twist during arrival
-      let x = lerp(p.sx, p.tx, ease);
-      let y = lerp(p.sy, p.ty, ease);
-      let z = lerp(p.sz, p.tz, ease);
-      if (rawProg < 0.999) {
-        const rx = x * cf - z * sf;
-        const rz = x * sf + z * cf;
-        x = rx;
-        z = rz;
+    // Swirling 3D cosmic sparkles converging into the bouquet during 0.0s -> 2.4s!
+    const swirlFade = 1 - smoothstep(1.6, 2.8, bt);
+    if (swirlFade > 0.01 && zoom < 1.8) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of this.bouquet.sparkles) {
+        const p = clamp((bt - s.delay) / 1.5, 0, 1);
+        if (p <= 0.001) continue;
+        const ease = 1 - Math.pow(1 - p, 2.6);
+        const ang = s.ang + (1 - ease) * 3.8 * s.dir;
+        const r = lerp(s.rad, 0, ease);
+        const sx = lerp(Math.cos(ang) * r, s.tx, ease);
+        const sy = lerp(s.y0, s.ty, ease);
+        ctx.globalAlpha = layerAlpha * swirlFade * Math.sin(p * Math.PI) * 0.9;
+        ctx.fillStyle = s.col;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.size * (1 - ease * 0.4), 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      // Subtle living 3D breathing shimmer once settled
-      const breath = 1 + Math.sin(t * 2.0 + p.phase) * 0.022;
-      x *= breath;
-      y = (y - focusY) * breath;
-      z *= breath;
-
-      // Apply 3D Y-axis orbit rotation
-      const x1 = x * cosY - z * sinY;
-      const z1 = x * sinY + z * cosY;
-      // Apply 3D X-axis tilt
-      const y2 = y * cosX - z1 * sinX;
-      const z2 = y * sinX + z1 * cosX;
-
-      const depth = fov / Math.max(85, fov - z2);
-      const sx = cx + x1 * depth * zoomScale;
-      const sy = anchorY + y2 * depth * zoomScale;
-
-      // Off-screen fast culling for silky 60fps when zoomed deep!
-      if (sx < -90 || sx > W + 90 || sy < -60 || sy > H + 60) continue;
-
-      const depthFade = clamp(0.32 + (z2 + 120) / 210, 0.28, 1.0);
-      const twinkle = 0.78 + 0.22 * Math.sin(t * 3.2 + p.phase);
-      const alpha = layerAlpha * smoothstep(0, 0.25, rawProg) * depthFade * twinkle;
-
-      if (p.isWord) {
-        const stamp = sp.stamps[p.colIdx][p.wordVariant];
-        // Words scale gracefully with 3D perspective & grow super crisp as you zoom in!
-        const wScale = p.scale * depth * zoomScale * lerp(0.54, 0.72, wordOpacityBoost);
-        const dw = stamp.w * wScale;
-        const dh = stamp.h * wScale;
-        ctx.globalAlpha = alpha * lerp(0.76, 0.96, wordOpacityBoost);
-        ctx.drawImage(stamp.canvas, sx - dw / 2, sy - dh / 2, dw, dh);
-      } else {
-        const orbSize = (6.8 + p.scale * 2.4) * depth * Math.min(zoomScale, 2.2);
-        ctx.globalAlpha = alpha * 0.88;
-        ctx.drawImage(sp.orbs[p.colIdx], sx - orbSize / 2, sy - orbSize / 2, orbSize, orbSize);
-      }
+      ctx.restore();
     }
 
-    // Glowing golden shockwave ring right as the 3D pink bow finishes tying (~2.85s)
-    const waveProg = clamp((bt - 2.35) / 0.95, 0, 1);
-    if (waveProg > 0.01 && waveProg < 0.99 && zoom < 1.8) {
-      const r = lerp(12, 165 * zoomScale, waveProg);
-      ctx.globalAlpha = layerAlpha * (1 - waveProg) * 0.65;
-      ctx.strokeStyle = '#ffd98e';
-      ctx.lineWidth = 2.5 * (1 - waveProg) + 0.5;
+    const sp = this.bouquetSprite;
+    const L = sp.layers;
+    const easeOutBack = (x) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    const drawStage = (img, startT, endT, pivX, pivY, startScale = 0.16, startSpin = 0) => {
+      const prog = clamp((bt - startT) / (endT - startT), 0, 1);
+      if (prog <= 0.001) return 0;
+      const eased = easeOutBack(prog);
+      const sc = lerp(startScale, 1.0, eased);
+      const spin = lerp(startSpin, 0, clamp(prog * 1.15, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = layerAlpha * smoothstep(0, 0.28, prog);
+      ctx.translate(pivX, pivY);
+      ctx.rotate(spin);
+      ctx.scale(sc, sc);
+      ctx.translate(-pivX, -pivY);
+      ctx.drawImage(img, sp.minX, sp.minY, sp.w, sp.h);
+      ctx.restore();
+      return prog;
+    };
+
+    // 1. Pleated luxury pearl-gold back florist paper unfolds cleanly (0.35s -> 1.35s)
+    drawStage(L.backWrap, 0.35, 1.35, 0, 60, 0.14, -0.14);
+
+    // 2. Emerald stems & veined leaves surge upward from base (0.15s -> 1.25s)
+    const stemProg = clamp((bt - 0.15) / 1.1, 0, 1);
+    if (stemProg > 0.001) {
+      const easedStem = 1 - Math.pow(1 - stemProg, 2.4);
+      const clipTop = lerp(155, -165, easedStem);
+      ctx.save();
+      ctx.globalAlpha = layerAlpha * smoothstep(0, 0.25, stemProg);
       ctx.beginPath();
-      ctx.arc(cx, anchorY + (64 - focusY) * zoomScale, r, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.rect(sp.minX, clipTop, sp.w, sp.minY + sp.h - clipTop);
+      ctx.clip();
+      ctx.drawImage(L.greenery, sp.minX, sp.minY, sp.w, sp.h);
+      ctx.restore();
     }
 
-    ctx.restore(); // end additive 'lighter' pass
+    // 3. Three staggered waves of unmistakable sculpted roses & tulips + white cipso blooming open!
+    drawStage(L.wave3, 1.45, 2.40, 0, -96, 0.14, 0.16);
+    drawStage(L.wave2, 1.05, 2.00, 0, -78, 0.16, -0.14);
+    drawStage(L.wave1, 0.65, 1.60, 0, -64, 0.18, 0.12);
 
-    // Centerpiece glowing pixel "DERYA" + "♥ SENİ SEVİYORUM ♥" shining in the heart on zoom (1.9x -> 4.3x)
+    // 4. Front overlapping V-fold cream-rose wrapper closes smoothly (1.40s -> 2.30s)
+    drawStage(L.frontWrap, 1.40, 2.30, 0, 98, 0.18, 0.08);
+
+    // 5. Satin pink ribbon bow ties itself at the waist with a golden shockwave pulse! (2.00s -> 2.90s)
+    const bowProg = drawStage(L.bow, 2.00, 2.90, 0, 66, 0.08, -0.22);
+    if (bowProg > 0.05 && bowProg < 0.98) {
+      const ringR = lerp(8, 138, bowProg);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 224, 150, ${(1 - bowProg) * 0.78})`;
+      ctx.lineWidth = 2.4 * (1 - bowProg) + 0.5;
+      ctx.beginPath();
+      ctx.arc(0, 66, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Floating golden-pink sparkles & tiny drifting "DERYA ♥" around the living bouquet
+    const sparkleAlpha = smoothstep(0.9, 2.2, bt);
+    if (sparkleAlpha > 0.01) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '4px "JetBrains Mono", monospace';
+      for (let i = 0; i < 20; i++) {
+        const k = (t * 0.22 + hash(i * 19.7)) % 1;
+        const sx = (hash(i * 41.7) - 0.5) * 205 + Math.sin(t * 2 + i) * 6;
+        const sy = -30 - k * 130;
+        const tw = Math.sin(k * Math.PI);
+        ctx.globalAlpha = layerAlpha * sparkleAlpha * tw * 0.85;
+        ctx.fillStyle = i % 2 === 0 ? '#ffe5a3' : '#ffd1e3';
+        ctx.fillText(i % 3 === 0 ? '♥' : '✦', sx, sy);
+      }
+    }
+
+    // 7. Zooming into the hero rose heart (1.9x -> 4.3x): crisp "DERYA" + "♥ SENİ SEVİYORUM ♥"!
     const portalGlow = smoothstep(1.85, 3.1, zoom);
     if (portalGlow > 0.02) {
-      ctx.save();
-      ctx.translate(cx, anchorY);
-      ctx.scale(zoomScale, zoomScale);
-      ctx.translate(0, -focusY);
-
-      const g = ctx.createRadialGradient(0, heartY, 2, 0, heartY, 30);
+      const g = ctx.createRadialGradient(0, heartY, 2, 0, heartY, 29);
       g.addColorStop(0, `rgba(14, 5, 18, ${0.86 * portalGlow})`);
       g.addColorStop(0.65, `rgba(255, 107, 157, ${0.28 * portalGlow})`);
       g.addColorStop(1, 'rgba(255, 107, 157, 0)');
       ctx.globalAlpha = layerAlpha;
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(0, heartY, 30, 0, Math.PI * 2);
+      ctx.arc(0, heartY, 29, 0, Math.PI * 2);
       ctx.fill();
 
       for (const dp of this.bouquet.deryaPortalPixels) {
@@ -1452,8 +1641,9 @@ class StoryRenderer {
         ctx.font = '2.4px "JetBrains Mono", monospace';
         ctx.fillText('✦ kalbine doğru daha da yakınlaştır ✦', 0, heartY + 15.2);
       }
-      ctx.restore();
     }
+
+    ctx.restore();
 
     // Floating falling petals in screen space
     ctx.font = '12px "JetBrains Mono", monospace';
