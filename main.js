@@ -20,6 +20,12 @@ const stepDots = Array.from(document.querySelectorAll('.dot'));
 const nextSceneBtn = document.getElementById('nextSceneBtn');
 const codeToggleBtn = document.getElementById('codeToggleBtn');
 const audioToggleBtn = document.getElementById('audioToggleBtn');
+const photosToggleBtn = document.getElementById('photosToggleBtn');
+const polaroids = Array.from(document.querySelectorAll('.polaroid'));
+const photoLightbox = document.getElementById('photoLightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxCap = document.getElementById('lightboxCap');
+const lightboxClose = document.getElementById('lightboxClose');
 const codeFilenameEl = document.getElementById('codeFilename');
 const codeLinesEl = document.getElementById('codeLines');
 
@@ -576,6 +582,33 @@ audioToggleBtn.addEventListener('click', () => {
   const on = audio.toggle();
   audioToggleBtn.classList.toggle('active', on);
   audioToggleBtn.textContent = on ? '♫' : '♪';
+});
+
+// Polaroid memory photos toggle & lightbox preview
+photosToggleBtn.addEventListener('click', () => {
+  document.body.classList.toggle('photos-hidden');
+  photosToggleBtn.classList.toggle('active', !document.body.classList.contains('photos-hidden'));
+});
+
+function closeLightbox() {
+  photoLightbox.classList.add('hidden');
+}
+
+polaroids.forEach((card) => {
+  card.addEventListener('click', () => {
+    lightboxImg.src = card.dataset.src;
+    lightboxCap.textContent = card.dataset.caption || '';
+    photoLightbox.classList.remove('hidden');
+    audio.playSoftChime(587.33);
+  });
+});
+
+lightboxClose.addEventListener('click', closeLightbox);
+photoLightbox.addEventListener('click', (e) => {
+  if (e.target === photoLightbox) closeLightbox();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
 });
 
 // Keyboard shortcuts for convenience
