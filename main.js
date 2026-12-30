@@ -108,7 +108,7 @@ const CODE_SNIPPETS = {
     html: `<span class="kw">def</span> <span class="fn">mektup</span>(soru=<span class="str">"Beni affeder misin sevgilim?"</span>):
     <span class="kw">if</span> cevap == <span class="str">"Evet"</span>: <span class="kw">return</span> <span class="fn">saril</span>(erkek, derya)
     <span class="kw">elif</span> hayir_deneme &lt; <span class="num">10</span>: buton.<span class="fn">kac</span>()
-    <span class="kw">else</span>: <span class="kw">return</span> <span class="fn">uzulerek_uzaklas</span>(erkek, derya)`,
+    <span class="kw">else</span>: <span class="kw">return</span> erkek.<span class="fn">birakma_saril</span>(derya, <span class="str">"ruh eşimsin ♥"</span>)`,
   },
   yes: {
     file: 'final_sarilma.py',
@@ -116,10 +116,10 @@ const CODE_SNIPPETS = {
 gokyuzu.<span class="fn">yaz</span>(<span class="str">"DERYA ♥"</span>)  <span class="cm"># sonsuza dek mutlu</span>`,
   },
   no: {
-    file: 'final_veda.py',
-    html: `<span class="cm"># 10. deneme... kalpler kırık bir şekilde ayrıldı</span>
-derya.<span class="fn">uzaklas</span>(yon=<span class="str">"sol"</span>)
-erkek.<span class="fn">uzaklas</span>(yon=<span class="str">"sag"</span>)`,
+    file: 'final_ruh_esi.py',
+    html: `<span class="cm"># 10 kere Hayır desen de seni bırakmam!</span>
+erkek.<span class="fn">sikica_saril</span>(derya, birak=<span class="kw">False</span>)
+<span class="fn">soyle</span>(<span class="str">"Sen benim ruh eşimsin Derya ♥"</span>)`,
   },
 };
 
@@ -396,16 +396,16 @@ function triggerNoEnding() {
   storyNav.classList.add('hidden');
   captionBox.classList.add('hidden');
 
-  sceneCodeEl.textContent = 'FINAL · VEDA';
-  scenePhaseEl.textContent = 'ayrı yollar';
-  statusDotEl.style.background = '#6e84ab';
-  zoomReadoutEl.textContent = '10 / 10';
+  sceneCodeEl.textContent = 'FINAL · RUH EŞİ ♥';
+  scenePhaseEl.textContent = 'bırakmam · ruh eşimsin';
+  statusDotEl.style.background = '#ff6b9d';
+  zoomReadoutEl.textContent = '10 / 10 ♥';
   setCodeSnippet('no');
-  audio.setMood('parting');
-  audio.playSoftChime(220.0);
+  audio.setMood('hug');
+  audio.playSoftChime(659.25);
 
-  endingTitleEl.textContent = 'Üzülerek birbirlerinden uzaklaştılar...';
-  endingSubtitleEl.textContent = '10 denemenin ardından iki karakter de başını eğip farklı yönlere yürüdü.';
+  endingTitleEl.textContent = 'Hiçbir yere gidemezsin, sen benim ruh eşimsin ♥';
+  endingSubtitleEl.textContent = '10 kere Hayır desen de seni bırakmaya hiç niyetim yok Derya\'m...';
   reconsiderBtn.classList.remove('hidden');
   endingBanner.classList.remove('hidden');
 }
