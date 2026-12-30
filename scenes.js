@@ -1455,11 +1455,11 @@ class StoryRenderer {
     }
 
     // Sculpted Florist Bouquet zooming smoothly into its hero tulip center (0, -64)
-    const baseFit = isMobile ? clamp(W / 420, 0.62, 0.92) : clamp(Math.min(W, H) / 520, 0.72, 1.26);
+    const baseFit = isMobile ? clamp(W / 445, 0.58, 0.84) : clamp(Math.min(W, H) / 520, 0.72, 1.26);
     const zoomScale = baseFit * Math.pow(zoom, 1.48);
 
     const focusY = lerp(-4, -64, smoothstep(1.0, 2.4, zoom));
-    const anchorY = lerp(isMobile ? H * 0.52 : H * 0.46, cy, smoothstep(1.0, 2.4, zoom));
+    const anchorY = lerp(isMobile ? H * 0.56 : H * 0.46, cy, smoothstep(1.0, 2.4, zoom));
     const gentleSway = Math.sin(t * 1.4) * 0.012 * (1 - smoothstep(2.0, 3.8, zoom));
 
     ctx.save();
