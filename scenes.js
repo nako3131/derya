@@ -1048,12 +1048,12 @@ class StoryRenderer {
     drawBoy(ctx, boyX, groundY, charScale, t, { facing: 1, walking, happy: true });
     drawGirl(ctx, girlX, groundY, charScale, t, { facing: -1, walking, happy: true });
 
-    // Warm rising hearts & speech bubbles once they meet in the center
+    // Warm rising hearts & staggered speech bubbles (zero overlap even on narrow mobile screens!)
     if (st > 2.0) {
       const mA = smoothstep(2.0, 2.8, st);
-      this.drawSpeechPill(ctx, boyX - 18, groundY - 108 * charScale, 'Keşke zaman dursa...', '#ffd98e', mA);
+      this.drawSpeechPill(ctx, boyX - 42, groundY - 130 * charScale, 'Keşke zaman dursa...', '#ffd98e', mA);
       if (st > 2.7) {
-        this.drawSpeechPill(ctx, girlX + 18, groundY - 108 * charScale, 'Bu 5 günü hiç unutmayacağım ♥', '#ffb5d2', smoothstep(2.7, 3.4, st));
+        this.drawSpeechPill(ctx, girlX + 36, groundY - 94 * charScale, 'Bu 5 günü hiç unutmayacağım ♥', '#ffb5d2', smoothstep(2.7, 3.4, st));
       }
       ctx.save();
       ctx.textAlign = 'center';
