@@ -966,12 +966,118 @@ class StoryRenderer {
     } else if (state.mode === 'ending-no') {
       this.drawSadEnding(ctx, W, H, t, state.sceneTime);
     } else if (state.scene === 0) {
-      this.drawSeparationScene(ctx, W, H, t, state.sceneTime);
+      this.drawFiveDaysScene(ctx, W, H, t, state.sceneTime);
     } else if (state.scene === 1) {
+      this.drawSeparationScene(ctx, W, H, t, state.sceneTime);
+    } else if (state.scene === 2) {
       this.drawSunsetScene(ctx, W, H, t, state.sceneTime);
     } else {
       this.drawZoomJourney(ctx, W, H, t, state.sceneTime, state.zoom);
     }
+  }
+
+  // ── SCENE 0: Beş Gün ve Sonsuz İzler (Birlikte büyüdüler, 5 günlük unutulmaz buluşma) ─
+  drawFiveDaysScene(ctx, W, H, t, st) {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#140c24');
+    grad.addColorStop(0.5, '#2b1636');
+    grad.addColorStop(0.82, '#3d1f3a');
+    grad.addColorStop(1, '#100816');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const groundY = H * 0.72;
+
+    // Warm nostalgic twilight stars
+    ctx.font = '11px "JetBrains Mono", monospace';
+    for (let i = 0; i < 95; i++) {
+      const s = this.stars[i];
+      const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.1 + s.twinkle));
+      ctx.fillStyle = `rgba(255, 236, 214, ${tw * 0.7})`;
+      ctx.fillText(s.glyph, s.x * W, s.y * H * 0.65);
+    }
+
+    // Soft golden memory glow behind the couple
+    const glow = ctx.createRadialGradient(W * 0.5, groundY - 70, 14, W * 0.5, groundY - 70, Math.min(W, H) * 0.42);
+    glow.addColorStop(0, 'rgba(245, 201, 123, 0.24)');
+    glow.addColorStop(0.5, 'rgba(255, 118, 168, 0.12)');
+    glow.addColorStop(1, 'rgba(255, 118, 168, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Floating warm street lights in the distance (evening city walk memory)
+    for (let l = 0; l < 6; l++) {
+      const lx = W * (0.14 + l * 0.145);
+      const ly = groundY - 96;
+      const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 46);
+      lg.addColorStop(0, 'rgba(255, 224, 155, 0.36)');
+      lg.addColorStop(1, 'rgba(255, 224, 155, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 224, 170, 0.22)';
+      ctx.fillRect(lx - 1, ly, 2, 96);
+    }
+
+    // Ground promenade
+    ctx.fillStyle = 'rgba(245, 201, 123, 0.32)';
+    ctx.fillRect(0, groundY, W, 1.5);
+
+    // Subtle 5-day memory timeline badge floating gracefully above them
+    const dayIdx = Math.min(5, Math.floor(st / 1.4) + 1);
+    const badgeAlpha = smoothstep(0.3, 1.2, st);
+    if (badgeAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = badgeAlpha;
+      ctx.textAlign = 'center';
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(255, 224, 166, 0.88)';
+      const dots = Array.from({ length: 5 }, (_, i) => (i < dayIdx ? '♥' : '·')).join('  ');
+      ctx.fillText(`5 GÜN · UNUTULMAYACAK ANILAR   [ ${dots} ]`, W * 0.5, groundY - 142);
+      ctx.restore();
+    }
+
+    // Boy and Girl walking close & smiling together during those unforgettable 5 days
+    const charScale = clamp(Math.min(W, H) / 600, 0.92, 1.38);
+    const walkIn = smoothstep(0.0, 2.2, st);
+    const boyX = lerp(W * 0.32, W * 0.45, walkIn);
+    const girlX = lerp(W * 0.68, W * 0.55, walkIn);
+    const walking = st < 2.15;
+
+    drawBoy(ctx, boyX, groundY, charScale, t, { facing: 1, walking, happy: true });
+    drawGirl(ctx, girlX, groundY, charScale, t, { facing: -1, walking, happy: true });
+
+    // Warm rising hearts & speech bubbles once they meet in the center
+    if (st > 2.0) {
+      const mA = smoothstep(2.0, 2.8, st);
+      this.drawSpeechPill(ctx, boyX - 18, groundY - 108 * charScale, 'Keşke zaman dursa...', '#ffd98e', mA);
+      if (st > 2.7) {
+        this.drawSpeechPill(ctx, girlX + 18, groundY - 108 * charScale, 'Bu 5 günü hiç unutmayacağım ♥', '#ffb5d2', smoothstep(2.7, 3.4, st));
+      }
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '14px "JetBrains Mono", monospace';
+      for (let i = 0; i < 6; i++) {
+        const k = (t * 0.35 + i / 6) % 1;
+        const hx = W * 0.5 + Math.sin(t * 2 + i * 1.6) * 28;
+        const hy = groundY - 68 * charScale - k * 56;
+        ctx.fillStyle = `rgba(255, 130, 175, ${(1 - k) * mA * 0.85})`;
+        ctx.fillText(i % 2 === 0 ? '♥' : '✦', hx, hy);
+      }
+      ctx.restore();
+    }
+
+    // Gentle floating golden petals
+    ctx.globalAlpha = 0.5;
+    ctx.font = '12px "JetBrains Mono", monospace';
+    for (const p of this.petals) {
+      const pxPos = ((p.x + t * p.vx + Math.sin(t + p.phase) * 0.02 + 10) % 1) * W;
+      const pyPos = ((p.y + t * p.vy * 0.8) % 1) * H;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.glyph, pxPos, pyPos);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // ── SCENE 0: Ayrılık ─────────────────────────────────────────────────────
@@ -1079,6 +1185,22 @@ class StoryRenderer {
       lookBack,
       alpha: boyAlpha,
     });
+
+    // 9-month passing counter + whispered self-deception lies floating in the rain
+    const monthsPassed = Math.min(9, Math.floor(st / 0.85) + 1);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '500 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(170, 198, 240, 0.72)';
+    ctx.fillText(`geçen zaman · ${monthsPassed}. ay / 9 ay`, W * 0.5, groundY - 142);
+    ctx.restore();
+
+    if (st > 1.2) {
+      this.drawSpeechPill(ctx, girlX + 4, groundY - 106 * charScale, 'İyiyim... unuttum zaten.', 'rgba(155, 195, 245, 0.75)', smoothstep(1.2, 2.0, st) * 0.88);
+    }
+    if (st > 2.2) {
+      this.drawSpeechPill(ctx, boyX, groundY - 108 * charScale, 'Özlemiyorum ki...', 'rgba(155, 195, 245, 0.75)', smoothstep(2.2, 3.0, st) * boyAlpha * 0.88);
+    }
   }
 
   // ── SCENE 1: Gün Batımı ve Karşılıklı Özlem ──────────────────────────────
@@ -1190,11 +1312,13 @@ class StoryRenderer {
       lookBack: !noticed && st > 0.45,
     });
 
-    // Clear mutual longing: Thought bubbles showing each thinking of the other + glowing heart bridge!
+    // Clear mutual longing + unspoken anger after 9 months apart!
     if (longingAlpha > 0.01) {
       const bubbleY = groundY - 122 * charScale;
-      drawThoughtBubble(ctx, girlX + 12, bubbleY, 'Seni özledim...', false, longingAlpha, t);
-      drawThoughtBubble(ctx, boyX - 12, bubbleY, 'Ben de seni...', true, smoothstep(1.5, 2.7, st), t);
+      const girlText = st < 3.4 ? 'Çok kırıldım ama...' : 'Hâlâ özlüyorum...';
+      const boyText = st < 3.8 ? 'Öfkeliydim ama...' : 'Konuşamıyorum...';
+      drawThoughtBubble(ctx, girlX + 12, bubbleY, girlText, false, longingAlpha, t);
+      drawThoughtBubble(ctx, boyX - 12, bubbleY, boyText, true, smoothstep(1.5, 2.7, st), t);
 
       // Luminous glowing heart-spark arc connecting their hearts across the sunset
       ctx.save();
