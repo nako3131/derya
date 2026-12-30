@@ -10,6 +10,7 @@ const captionBox = document.getElementById('storyCaption');
 const captionTextEl = document.getElementById('captionText');
 const captionHintEl = document.getElementById('captionHint');
 const zoomDock = document.getElementById('zoomDock');
+const zoomCtaBtn = document.getElementById('zoomCtaBtn');
 const zoomSlider = document.getElementById('zoomSlider');
 const zoomInBtn = document.getElementById('zoomInBtn');
 const zoomOutBtn = document.getElementById('zoomOutBtn');
@@ -269,9 +270,10 @@ function updateZoomUI(z) {
     statusDotEl.style.background = '#ff6b9d';
     setCaption(
       'Işıklardan doğup açılan bir buket... 1 yıl 13 gündür söyleyemediği tek bir cümle saklı her yaprağında.',
-      'Buketin kalbine doğru yakınlaştır — yazıları oku'
+      '↓ Aşağıdaki "Yakınlaştır" butonuna bas ya da iki parmakla büyüt ↓'
     );
-    zoomTipEl.textContent = 'Yakınlaştır → her yaprakta "DERYA SENİ SEVİYORUM" yazısını gör';
+    zoomCtaBtn.textContent = '🔍 Buketi Yakınlaştır →';
+    zoomTipEl.textContent = 'Yakınlaştırmak için butona dokun, iki parmakla büyüt veya kaydır';
     setCodeSnippet('bouquet');
     audio.setMood('bouquet');
   } else if (z < 4.55) {
@@ -280,9 +282,10 @@ function updateZoomUI(z) {
     statusDotEl.style.background = '#ffd166';
     setCaption(
       'Buketin her bir çiçeğinde, her bir yaprağında “DERYA SENİ SEVİYORUM” yazıyor...',
-      'Daha da yakınlaştır — buketin kalbinden ikinizin mutlu olduğu boyuta geç'
+      '↓ Daha da yakınlaştır — bambaşka bir boyuta geç ↓'
     );
-    zoomTipEl.textContent = 'Yakınlaştırmaya devam et → mutlu boyuta geç';
+    zoomCtaBtn.textContent = '✦ Daha Çok Yakınlaştır (Mutlu Boyut) →';
+    zoomTipEl.textContent = 'Devam etmek için tekrar dokun veya yakınlaştır';
     setCodeSnippet('derya');
     audio.setMood('bouquet');
   } else if (z < 10.95) {
@@ -291,9 +294,10 @@ function updateZoomUI(z) {
     statusDotEl.style.background = '#b892ff';
     setCaption(
       'Öfkenin, yalanların ve 1 yıl 13 günlük sessizliğin hiç olmadığı o boyut... İkisinin yeniden mutlu olduğu yer.',
-      'Daha da yakınlaştır — kalplerinin arasında bir zarf bekliyor'
+      '↓ Son kez yakınlaştır — sana bir zarf bekliyor ↓'
     );
-    zoomTipEl.textContent = 'Sonuna kadar yakınlaştır → gizli zarfı aç';
+    zoomCtaBtn.textContent = '✉ Zarfı Açmak İçin Yakınlaştır →';
+    zoomTipEl.textContent = 'Zarfı açmak için butona dokun veya sonuna kadar yakınlaştır';
     setCodeSnippet('happy');
     audio.setMood('happy');
   } else {
@@ -504,6 +508,12 @@ function setTargetZoom(val) {
   state.targetZoom = Math.max(1.0, Math.min(12.0, val));
   zoomSlider.value = state.targetZoom.toFixed(2);
 }
+
+zoomCtaBtn.addEventListener('click', () => {
+  if (state.targetZoom < 2.2) setTargetZoom(3.2);
+  else if (state.targetZoom < 5.0) setTargetZoom(7.2);
+  else setTargetZoom(11.5);
+});
 
 zoomSlider.addEventListener('input', (e) => {
   setTargetZoom(parseFloat(e.target.value));
