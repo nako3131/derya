@@ -762,6 +762,208 @@ body.code-collapsed .code-drawer {
 .num { color: #ff86b0; }
 .cm { color: #677494; }
 
+/* ── Floating Polaroid Memory Photos ─────────────────────────── */
+.polaroid-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+body.photos-hidden .polaroid-layer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.photos-hidden .polaroid {
+  pointer-events: none;
+}
+
+.polaroid {
+  position: fixed;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(106px, 12.5vw, 154px);
+  padding: 6px 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(165deg, rgba(255, 248, 242, 0.94), rgba(242, 232, 228, 0.9));
+  border: 1px solid rgba(255, 210, 225, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), 0 0 22px rgba(255, 107, 157, 0.22);
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease,
+              opacity 0.35s ease;
+}
+
+.polaroid:hover {
+  z-index: 19;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), 0 0 34px rgba(255, 107, 157, 0.48);
+}
+
+.polaroid-frame {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #12101a;
+}
+
+.polaroid-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-cap {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3a1f2d;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.p-left-top {
+  left: 18px;
+  top: 20%;
+  transform: rotate(-5.5deg);
+  animation: polaroidFloatA 5.8s ease-in-out infinite;
+}
+
+.p-left-top:hover {
+  transform: rotate(-1deg) scale(1.09);
+}
+
+.p-left-bottom {
+  left: 22px;
+  top: 54%;
+  transform: rotate(4.2deg);
+  animation: polaroidFloatB 6.4s ease-in-out infinite;
+}
+
+.p-left-bottom:hover {
+  transform: rotate(1deg) scale(1.09);
+}
+
+.p-right-mid {
+  right: 18px;
+  top: 34%;
+  width: clamp(114px, 13.5vw, 166px);
+  transform: rotate(5deg);
+  animation: polaroidFloatC 6.1s ease-in-out infinite;
+}
+
+.p-right-mid:hover {
+  transform: rotate(0.5deg) scale(1.09);
+}
+
+@keyframes polaroidFloatA {
+  0%, 100% { transform: rotate(-5.5deg) translateY(0); }
+  50% { transform: rotate(-4.2deg) translateY(-7px); }
+}
+
+@keyframes polaroidFloatB {
+  0%, 100% { transform: rotate(4.2deg) translateY(0); }
+  50% { transform: rotate(5.6deg) translateY(-6px); }
+}
+
+@keyframes polaroidFloatC {
+  0%, 100% { transform: rotate(5deg) translateY(0); }
+  50% { transform: rotate(3.4deg) translateY(-8px); }
+}
+
+/* ── Photo Lightbox Modal ────────────────────────────────────── */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 6, 12, 0.86);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.25s ease forwards;
+}
+
+.lightbox-card {
+  position: relative;
+  max-width: min(92vw, 440px);
+  padding: 12px 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #fff9f4, #f4e8e4);
+  box-shadow: 0 26px 72px rgba(0, 0, 0, 0.85), 0 0 42px rgba(255, 107, 157, 0.3);
+  text-align: center;
+}
+
+.lightbox-card img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 8px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.lightbox-cap {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 21px;
+  font-weight: 600;
+  color: #3a1f2d;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #1a1224;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-close:hover {
+  background: var(--rose);
+}
+
+@media (max-width: 760px) {
+  .polaroid {
+    width: 76px;
+    padding: 4px 4px 6px;
+    opacity: 0.9;
+  }
+  .polaroid-cap {
+    font-size: 9px;
+    margin-top: 3px;
+  }
+  .p-left-top {
+    left: 8px;
+    top: 22%;
+  }
+  .p-left-bottom {
+    left: 8px;
+    top: 46%;
+  }
+  .p-right-mid {
+    right: 8px;
+    top: 30%;
+    width: 82px;
+  }
+}
+
 @media (max-width: 600px) {
   .hud-top {
     top: 10px;
