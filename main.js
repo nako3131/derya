@@ -70,8 +70,8 @@ const state = {
 
 const CHAPTER_CARDS = [
   { num: 'BÖLÜM I', title: 'Beş Gün ve Sonsuz İzler' },
-  { num: 'BÖLÜM II', title: 'Dokuz Aylık Ayrılık ve Yalanlar' },
-  { num: 'BÖLÜM III', title: 'Dokuz Ay Sonra: Sevgi ve Öfke' },
+  { num: 'BÖLÜM II', title: '1 Yıl 13 Günlük Ayrılık ve Yalanlar' },
+  { num: 'BÖLÜM III', title: '1 Yıl 13 Gün Sonra: Sevgi ve Öfke' },
   { num: 'BÖLÜM IV', title: 'Suskunluğu Bozan Buket' },
 ];
 
@@ -213,13 +213,13 @@ function applyScene(index) {
     state.targetZoom = 1.0;
     zoomDock.classList.add('hidden');
     storyNav.classList.remove('hidden');
-    nextSceneBtn.textContent = '9 ay sonraya geç →';
+    nextSceneBtn.textContent = '1 yıl 13 gün sonraya geç →';
     sceneCodeEl.textContent = 'SCENE 02 / 06';
-    scenePhaseEl.textContent = 'dokuz ay · ayrılık';
+    scenePhaseEl.textContent = '1 yıl 13 gün · ayrılık';
     statusDotEl.style.background = '#7aa7ff';
     setCaption(
-      'Ayrıldıklarında ikisi de çok özledi ama kabullenmek yerine kendi kendilerine yalan söylediler... Başka insanlar girdi hayatlarına, dokuz ay geçti ama geçmiş hiç gitmedi.',
-      'Dokuz aylık ayrılığın ardından yeniden karşılaştılar...'
+      'Ayrıldıklarında ikisi de çok özledi ama kabullenmek yerine kendi kendilerine yalan söylediler... Başka insanlar girdi hayatlarına, 1 yıl 13 gün geçti ama geçmiş hiç gitmedi.',
+      '1 yıl 13 günlük ayrılığın ardından yeniden karşılaştılar...'
     );
     setCodeSnippet('separation');
     audio.setMood('sad');
@@ -233,7 +233,7 @@ function applyScene(index) {
     scenePhaseEl.textContent = 'gün batımı · sevgi ve öfke';
     statusDotEl.style.background = '#f5a26b';
     setCaption(
-      'Dokuz ay sonra yeniden karşılaştıklarında sevginin yanında büyük bir öfke de vardı... Şimdi ikisi de özlüyor ama yaşananlar yüzünden konuşamıyor, bir araya gelemiyorlar.',
+      '1 yıl 13 gün sonra yeniden karşılaştıklarında sevginin yanında büyük bir öfke de vardı... Şimdi ikisi de özlüyor ama yaşananlar yüzünden konuşamıyor, bir araya gelemiyorlar.',
       'Suskunluğu bozmak için şimdi ona bir buket uzatıyor...'
     );
     setCodeSnippet('sunset');
@@ -268,7 +268,7 @@ function updateZoomUI(z) {
     scenePhaseEl.textContent = 'suskunluğu bozan buket';
     statusDotEl.style.background = '#ff6b9d';
     setCaption(
-      'Kalbinden doğup açılan bir buket... Dokuz aydır söyleyemediği tek bir cümle saklı her yaprağında.',
+      'Işıklardan doğup açılan bir buket... 1 yıl 13 gündür söyleyemediği tek bir cümle saklı her yaprağında.',
       'Buketin kalbine doğru yakınlaştır — yazıları oku'
     );
     zoomTipEl.textContent = 'Yakınlaştır → her yaprakta "DERYA SENİ SEVİYORUM" yazısını gör';
@@ -290,7 +290,7 @@ function updateZoomUI(z) {
     scenePhaseEl.textContent = 'mutlu boyut';
     statusDotEl.style.background = '#b892ff';
     setCaption(
-      'Öfkenin, yalanların ve dokuz aylık sessizliğin hiç olmadığı o boyut... İkisinin yeniden mutlu olduğu yer.',
+      'Öfkenin, yalanların ve 1 yıl 13 günlük sessizliğin hiç olmadığı o boyut... İkisinin yeniden mutlu olduğu yer.',
       'Daha da yakınlaştır — kalplerinin arasında bir zarf bekliyor'
     );
     zoomTipEl.textContent = 'Sonuna kadar yakınlaştır → gizli zarfı aç';
@@ -445,7 +445,7 @@ function triggerYesEnding() {
   renderer.triggerCelebrationBurst();
 
   endingTitleEl.textContent = 'İyi ki varsın sevgilim ♥';
-  endingSubtitleEl.textContent = 'Dokuz aylık suskunluk bitti, tüm kırgınlıklar sıkıca sarılınca eridi...';
+  endingSubtitleEl.textContent = '1 yıl 13 günlük suskunluk bitti, tüm kırgınlıklar sıkıca sarılınca eridi...';
   reconsiderBtn.classList.add('hidden');
   endingBanner.classList.remove('hidden');
   document.body.classList.add('mobile-hide-photos');
