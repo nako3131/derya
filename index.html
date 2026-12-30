@@ -24,10 +24,44 @@
       </div>
       <div class="hud-right">
         <span class="hud-stat" id="zoomReadout">zoom 1.00×</span>
+        <button class="icon-btn active" id="photosToggleBtn" title="Fotoğrafları göster/gizle" aria-label="Fotoğraflar">anılar</button>
         <button class="icon-btn" id="codeToggleBtn" title="Kod panelini aç/kapat" aria-label="Kod paneli">&lt;/&gt;</button>
         <button class="icon-btn" id="audioToggleBtn" title="Müziği aç/kapat" aria-label="Müzik">♪</button>
       </div>
     </header>
+
+    <!-- Floating Polaroid Memory Photos (Left & Right Sides) -->
+    <aside class="polaroid-layer" id="polaroidLayer" aria-label="Anı fotoğrafları">
+      <button class="polaroid p-left-top" data-src="./photos/photo1.jpg" data-caption="27 Ekim 2025 ✦" type="button">
+        <div class="polaroid-frame">
+          <img src="./photos/photo1.jpg" alt="27 Ekim 2025 anısı" loading="eager" />
+        </div>
+        <span class="polaroid-cap">27 Ekim 2025 ✦</span>
+      </button>
+
+      <button class="polaroid p-left-bottom" data-src="./photos/photo3.jpg" data-caption="pamuk şeker ❀" type="button">
+        <div class="polaroid-frame">
+          <img src="./photos/photo3.jpg" alt="Pamuk şeker anısı" loading="eager" />
+        </div>
+        <span class="polaroid-cap">pamuk şeker ❀</span>
+      </button>
+
+      <button class="polaroid p-right-mid" data-src="./photos/photo2.jpg" data-caption="en güzel sarılma ♥" type="button">
+        <div class="polaroid-frame">
+          <img src="./photos/photo2.jpg" alt="Sarılma anısı" loading="eager" />
+        </div>
+        <span class="polaroid-cap">en güzel sarılma ♥</span>
+      </button>
+    </aside>
+
+    <!-- Full-size Photo Lightbox -->
+    <div class="photo-lightbox hidden" id="photoLightbox" role="dialog" aria-modal="true">
+      <div class="lightbox-card">
+        <button class="lightbox-close" id="lightboxClose" aria-label="Kapat">✕</button>
+        <img id="lightboxImg" src="" alt="Anı fotoğrafı" />
+        <p class="lightbox-cap" id="lightboxCap"></p>
+      </div>
+    </div>
 
     <!-- Cinematic Subtitle / Narration Bar -->
     <section class="story-caption" id="storyCaption">
